@@ -1,0 +1,667 @@
+# HK office 500-word frequency list. Phase 1 deliverable.
+# Columns: trad | pinyin (tone numbers, syllable-space) | English gloss | drill (1 = in 20-word drill set)
+# Traditional only. Cross-checked against CC-CEDICT in build phase.
+
+# --- greetings & politeness ---
+你好	ni3 hao3	hello	1
+您好	nin2 hao3	hello (polite)	0
+謝謝	xie4 xie5	thank you	1
+多謝	duo1 xie4	thanks	0
+# 唔該 excluded: Cantonese, not Mandarin pinyin
+早晨	zao3 chen2	good morning	0
+早安	zao3 an1	good morning	0
+午安	wu3 an1	good afternoon	0
+再見	zai4 jian4	goodbye	0
+拜拜	bai4 bai4	bye bye	0
+歡迎	huan1 ying2	welcome	0
+抱歉	bao4 qian4	sorry	0
+對不起	dui4 bu5 qi3	sorry	0
+沒關係	mei2 guan1 xi5	no problem	0
+不打緊	bu4 da3 jin3	it doesn't matter	0
+請問	qing3 wen4	may I ask	0
+勞駕	lao2 jia4	excuse me	0
+辛苦	xin1 ku3	thanks for the hard work	0
+收到	shou1 dao4	got it	0
+明白	ming2 bai5	understood	0
+知道	zhi1 dao4	to know	0
+
+# --- pronouns & grammar fillers ---
+我	wo3	I	0
+你	ni3	you	0
+他	ta1	he	0
+她	ta1	she	0
+它	ta1	it	0
+我們	wo3 men5	we	0
+你們	ni3 men5	you (plural)	0
+他們	ta1 men5	they	0
+誰	shei2	who	0
+什麼	shen2 me5	what	0
+為什麼	wei4 shen2 me5	why	0
+怎麼	zen3 me5	how	0
+哪裏	na3 li3	where	0
+哪個	na3 ge5	which one	0
+這個	zhe4 ge5	this one	0
+那個	na4 ge5	that one	0
+這些	zhe4 xie1	these	0
+那些	na4 xie1	those	0
+是	shi4	to be	0
+有	you3	to have	0
+在	zai4	at	0
+和	he2	and	0
+或	huo4	or	0
+及	ji2	and (formal)	0
+與	yu3	with	0
+為	wei4	for	0
+對	dui4	correct / toward	0
+把	ba3	(disposal marker)	0
+被	bei4	passive marker	0
+從	cong2	from	0
+到	dao4	to	0
+於	yu2	at (formal)	0
+就	jiu4	then	0
+都	dou1	all	0
+也	ye3	also	0
+很	hen3	very	0
+最	zui4	most	0
+更	geng4	even more	0
+只	zhi3	only	0
+才	cai2	only then	0
+又	you4	again	0
+再	zai4	again	0
+還	hai2	still	0
+不	bu4	not	0
+沒	mei2	not have	0
+別	bie2	don't	0
+了	le5	(completed action)	0
+的	de5	(possessive)	0
+地	de5	(-ly adverb)	0
+得	de5	(complement marker)	0
+會	hui4	will / can	0
+能	neng2	can	0
+可以	ke3 yi3	able to	0
+應該	ying1 gai1	should	0
+必須	bi4 xu1	must	0
+需要	xu1 yao4	to need	0
+因為	yin1 wei4	because	0
+所以	suo3 yi3	therefore	0
+但是	dan4 shi4	but	0
+如果	ru2 guo3	if	0
+已經	yi3 jing1	already	0
+正在	zheng4 zai4	in progress	0
+馬上	ma3 shang4	immediately	0
+立刻	li4 ke4	at once	0
+現在	xian4 zai4	now	0
+剛才	gang1 cai2	just now	0
+之前	zhi1 qian2	before	0
+之後	zhi1 hou4	after	0
+以前	yi3 qian2	previously	0
+以後	yi3 hou4	afterwards	0
+一直	yi4 zhi2	continuously	0
+仍然	reng2 ran2	still	0
+終於	zhong1 yu2	finally	0
+開始	kai1 shi3	to start	0
+結束	jie2 shu4	to end	0
+完成	wan2 cheng2	to complete	0
+繼續	ji4 xu4	to continue	0
+暫停	zan4 ting2	to pause	0
+此外	ci3 wai4	besides	0
+另外	ling4 wai4	in addition	0
+同時	tong2 shi2	at the same time	0
+因此	yin1 ci3	therefore	0
+由於	you2 yu2	due to	0
+根據	gen1 ju4	according to	0
+按照	an4 zhao4	according to	0
+關於	guan1 yu2	regarding	0
+針對	zhen1 dui4	aimed at	0
+透過	tou4 guo4	through (HK usage)	0
+例如	li4 ru2	for example	0
+包括	bao1 kuo4	to include	0
+等等	deng3 deng3	etc.	0
+詳情	xiang2 qing2	details	0
+總之	zong3 zhi1	in short	0
+總結	zong3 jie2	summary	0
+
+# --- numbers & time ---
+一	yi1	one	0
+二	er4	two	0
+三	san1	three	0
+四	si4	four	0
+五	wu3	five	0
+六	liu4	six	0
+七	qi1	seven	0
+八	ba1	eight	0
+九	jiu3	nine	0
+十	shi2	ten	0
+百	bai3	hundred	0
+千	qian1	thousand	0
+萬	wan4	ten thousand	0
+億	yi4	hundred million	0
+兩	liang3	two (before measure)	0
+幾	ji3	how many	0
+半	ban4	half	0
+第一	di4 yi1	first	0
+第二	di4 er4	second	0
+第三	di4 san1	third	0
+號	hao4	number / day	0
+點	dian3	o'clock	0
+分	fen1	minute	0
+秒	miao3	second	0
+年	nian2	year	0
+月	yue4	month	0
+日	ri4	day	0
+時	shi2	hour	0
+時間	shi2 jian1	time	0
+今天	jin1 tian1	today	0
+明天	ming2 tian1	tomorrow	0
+昨天	zuo2 tian1	yesterday	0
+前天	qian2 tian1	day before yesterday	0
+後天	hou4 tian1	day after tomorrow	0
+早上	zao3 shang4	morning	0
+上午	shang4 wu3	morning	0
+中午	zhong1 wu3	noon	0
+下午	xia4 wu3	afternoon	0
+晚上	wan3 shang4	evening	0
+午夜	wu3 ye4	midnight	0
+星期一	xing1 qi1 yi1	Monday	0
+星期二	xing1 qi1 er4	Tuesday	0
+星期三	xing1 qi1 san1	Wednesday	0
+星期四	xing1 qi1 si4	Thursday	0
+星期五	xing1 qi1 wu3	Friday	0
+星期六	xing1 qi1 liu4	Saturday	0
+星期日	xing1 qi1 ri4	Sunday	0
+星期	xing1 qi1	week	0
+週	zhou1	week	0
+週末	zhou1 mo4	weekend	0
+週一	zhou1 yi1	Monday	0
+平日	ping2 ri4	weekday	0
+假期	jia4 qi1	holiday	0
+紅日	hong2 ri4	public holiday (HK)	0
+補假	bu3 jia4	compensatory leave	0
+生日	sheng1 ri4	birthday	0
+日期	ri4 qi1	date	0
+期限	qi1 xian4	deadline	0
+截止	jie2 zhi3	cutoff	0
+延期	yan2 qi1	to postpone	0
+準時	zhun3 shi2	on time	0
+遲到	chi2 dao4	to arrive late	0
+早退	zao3 tui4	to leave early	0
+加班	jia1 ban1	overtime	0
+週報	zhou1 bao4	weekly report	0
+月報	yue4 bao4	monthly report	0
+日報	ri4 bao4	daily report	0
+日曆	ri4 li4	calendar	0
+月曆	yue4 li4	calendar	0
+禮拜	li3 bai4	week (HK usage)	0
+
+# --- company & roles ---
+公司	gong1 si1	company	1
+企業	qi3 ye4	enterprise	0
+集團	ji2 tuan2	group (corporate)	0
+部門	bu4 men2	department	0
+分行	fen1 hang2	branch office	0
+總部	zong3 bu4	headquarters	0
+寫字樓	xie3 zi4 lou2	office building (HK)	0
+辦公室	ban4 gong1 shi4	office	1
+辦公	ban4 gong1	to work (office)	0
+大廈	da4 sha4	commercial building	0
+樓層	lou2 ceng2	floor (of building)	0
+電梯	dian4 ti1	lift	0
+升降機	sheng1 jiang4 ji1	lift (HK)	0
+大堂	da4 tang2	lobby	0
+接待處	jie1 dai4 chu4	reception	0
+茶水間	cha2 shui3 jian1	pantry	0
+會議室	hui4 yi4 shi4	meeting room	0
+洗手間	xi3 shou3 jian1	toilet	0
+老闆	lao3 ban3	boss	0
+上司	shang4 si1	superior	0
+下屬	xia4 shu3	subordinate	0
+同事	tong2 shi4	colleague	1
+職員	zhi2 yuan2	staff	0
+員工	yuan2 gong1	employee	0
+主任	zhu3 ren4	supervisor	0
+經理	jing1 li3	manager	0
+總監	zong3 jian1	director	0
+總裁	zong3 cai2	president (corp)	0
+董事	dong3 shi4	board director	0
+股東	gu3 dong1	shareholder	0
+客戶	ke4 hu4	client	1
+顧客	gu4 ke4	customer	0
+供應商	gong1 ying4 shang1	supplier	0
+合作伙伴	he2 zuo4 huo3 ban4	partner	0
+團隊	tuan2 dui4	team	0
+秘書	mi4 shu1	secretary	0
+助理	zhu4 li3	assistant	0
+文員	wen2 yuan2	clerk	0
+會計	kuai4 ji4	accountant	0
+出納	chu1 na4	cashier	0
+律師	lv4 shi1	lawyer	0
+顧問	gu4 wen4	consultant	0
+實習生	shi2 xi2 sheng1	intern	0
+
+# --- office objects & stationery ---
+電腦	dian4 nao3	computer	1
+鍵盤	jian4 pan2	keyboard	0
+螢幕	ying2 mu4	screen	0
+滑鼠	hua2 shu3	mouse	0
+打印機	da3 yin4 ji1	printer	0
+影印機	ying3 yin4 ji1	photocopier	0
+掃描器	sao3 miao2 qi4	scanner	0
+傳真機	chuan2 zhen1 ji1	fax machine	0
+電話	dian4 hua4	telephone	1
+手機	shou3 ji1	mobile phone	0
+文件	wen2 jian4	document	1
+檔案	dang4 an4	file (document)	0
+文件夾	wen2 jian4 jia1	folder	0
+信封	xin4 feng1	envelope	0
+信紙	xin4 zhi3	letter paper	0
+紙張	zhi3 zhang1	paper	0
+筆	bi3	pen	0
+原子筆	yuan2 zi3 bi3	ballpoint pen	0
+鉛筆	qian1 bi3	pencil	0
+鋼筆	gang1 bi3	fountain pen	0
+橡皮擦	xiang4 pi2 ca1	eraser	0
+直尺	zhi2 chi3	ruler	0
+剪刀	jian3 dao1	scissors	0
+膠水	jiao1 shui3	glue	0
+膠紙	jiao1 zhi3	tape	0
+釘書機	ding1 shu1 ji1	stapler	0
+打孔機	da3 kong3 ji1	hole punch	0
+碎紙機	sui4 zhi3 ji1	paper shredder	0
+過膠機	guo4 jiao1 ji1	laminator	0
+計算機	ji4 suan4 ji1	calculator	0
+白板	bai2 ban3	whiteboard	0
+白板筆	bai2 ban3 bi3	whiteboard marker	0
+投影機	tou2 ying3 ji1	projector	0
+印章	yin4 zhang1	stamp	0
+文具	wen2 ju4	stationery	0
+記事本	ji4 shi4 ben3	notebook	0
+便利貼	bian4 li4 tie1	sticky note	0
+椅子	yi3 zi3	chair	0
+桌子	zhuo1 zi3	desk	0
+櫃	gui4	cabinet	0
+
+# --- computer & IT ---
+軟件	ruan3 jian4	software	0
+硬件	ying4 jian4	hardware	0
+系統	xi4 tong3	system	0
+網絡	wang3 luo4	network	0
+網站	wang3 zhan4	website	0
+網頁	wang3 ye4	web page	0
+密碼	mi4 ma3	password	0
+登入	deng1 ru4	to log in	0
+登出	deng1 chu1	to log out	0
+帳戶	zhang4 hu4	account	0
+資料	zi1 liao4	data / information	0
+數據	shu4 ju4	data	0
+輸入	shu1 ru4	to input	0
+輸出	shu1 chu1	to output	0
+儲存	chu3 cun2	to save	0
+存檔	cun2 dang4	to save file	0
+下載	xia4 zai4	to download	0
+上傳	shang4 chuan2	to upload	0
+安裝	an1 zhuang1	to install	0
+更新	geng1 xin1	to update	0
+升級	sheng1 ji2	to upgrade	0
+程式	cheng2 shi4	program	0
+應用程式	ying4 yong4 cheng2 shi4	app	0
+電子	dian4 zi3	electronic	0
+郵件	you2 jian4	mail	0
+備份	bei4 fen4	backup	0
+恢復	hui1 fu4	to restore	0
+刪除	shan1 chu2	to delete	0
+複製	fu4 zhi4	to copy	0
+貼上	tie1 shang4	to paste	0
+剪下	jian3 xia4	to cut	0
+搜尋	sou1 xun2	to search	0
+遠端	yuan3 duan1	remote	0
+伺服器	si4 fu2 qi4	server	0
+瀏覽器	liu2 lan3 qi4	browser	0
+病毒	bing4 du2	virus	0
+防火牆	fang2 huo3 qiang2	firewall	0
+
+# --- email & documents ---
+電郵	dian4 you2	email	1
+電郵地址	dian4 you2 di4 zhi3	email address	0
+主旨	zhu3 zhi3	subject line	0
+附件	fu4 jian4	attachment	0
+收件人	shou1 jian4 ren2	recipient	0
+寄件人	ji4 jian4 ren2	sender	0
+回覆	hui2 fu4	to reply	0
+轉寄	zhuan3 ji4	to forward	0
+密件	mi4 jian4	bcc	0
+查收	cha2 shou1	to receive (formal)	0
+發送	fa1 song4	to send	0
+接收	jie1 shou1	to receive	0
+格式	ge2 shi4	format	0
+表格	biao3 ge2	form	0
+填寫	tian2 xie3	to fill in	0
+簽名	qian1 ming2	signature	0
+簽署	qian1 shu3	to sign	0
+蓋章	gai4 zhang1	to stamp	0
+正本	zheng4 ben3	original copy	0
+副本	fu4 ben3	carbon copy	0
+影印本	ying3 yin4 ben3	photocopy	0
+複印	fu4 yin4	to photocopy	0
+影印	ying3 yin4	to photocopy	0
+打印	da3 yin4	to print	0
+列印	lie4 yin4	to print (HK usage)	0
+掃描	sao3 miao2	to scan	0
+傳真	chuan2 zhen1	fax	0
+釘裝	ding1 zhuang1	to bind	0
+裝訂	zhuang1 ding4	to bind	0
+標題	biao1 ti2	title	0
+內容	nei4 rong2	content	0
+段落	duan4 luo4	paragraph	0
+句子	ju4 zi3	sentence	0
+標點	biao1 dian3	punctuation	0
+文法	wen2 fa3	grammar	0
+中文	zhong1 wen2	Chinese	0
+英文	ying1 wen2	English	0
+翻譯	fan1 yi4	to translate	0
+字典	zi4 dian3	dictionary	0
+拼音	pin1 yin1	pinyin	0
+打字	da3 zi4	to type	0
+速遞	su4 di4	courier	0
+快遞	kuai4 di4	express delivery	0
+郵費	you2 fei4	postage	0
+郵票	you2 piao4	stamp	0
+掛號	gua4 hao4	registered mail	0
+包裹	bao1 guo3	parcel	0
+標籤	biao1 qian1	label	0
+地址	di4 zhi3	address	0
+
+# --- meetings ---
+會議	hui4 yi4	meeting	1
+開會	kai1 hui4	to hold a meeting	0
+議程	yi4 cheng2	agenda	0
+議題	yi4 ti2	agenda item	0
+討論	tao3 lun4	to discuss	0
+紀錄	ji4 lu4	minutes	0
+決議	jue2 yi4	resolution	0
+投票	tou2 piao4	to vote	0
+主席	zhu3 xi2	chairperson	0
+出席	chu1 xi2	to attend	0
+缺席	que1 xi2	absent	0
+簡報	jian3 bao4	presentation	0
+演講	yan3 jiang3	speech	0
+意見	yi4 jian4	opinion	0
+建議	jian4 yi4	suggestion	0
+要求	yao1 qiu2	requirement	0
+通知	tong1 zhi1	notice	0
+通告	tong1 gao4	announcement	0
+預約	yu4 yue1	appointment	0
+安排	an1 pai2	to arrange	0
+取消	qu3 xiao1	to cancel	0
+更改	geng1 gai3	to change	0
+確認	que4 ren4	to confirm	0
+核對	he2 dui4	to verify	0
+批准	pi1 zhun3	to approve	0
+申請	shen1 qing3	to apply	0
+處理	chu3 li3	to handle	0
+解決	jie3 jue2	to resolve	0
+問題	wen4 ti2	problem	0
+結果	jie2 guo3	result	0
+進度	jin4 du4	progress	0
+目標	mu4 biao1	goal	0
+表現	biao3 xian4	performance	0
+評估	ping2 gu1	evaluation	0
+匯報	hui4 bao4	to report (oral)	0
+講解	jiang3 jie3	to explain	0
+提醒	ti2 xing3	to remind	0
+跟進	gen1 jin4	to follow up	0
+
+# --- work & documents ---
+工作	gong1 zuo4	work	1
+上班	shang4 ban1	to go to work	0
+下班	xia4 ban1	to get off work	0
+報告	bao4 gao4	report	1
+業務	ye4 wu4	business	0
+事務	shi4 wu4	affairs	0
+行政	xing2 zheng4	administration	0
+人事	ren2 shi4	personnel	0
+財政	cai2 zheng4	finance (gov)	0
+任務	ren4 wu4	task	0
+項目	xiang4 mu4	project	0
+計劃	ji4 hua4	plan	0
+方案	fang1 an4	proposal	0
+預算	yu4 suan4	budget	0
+開支	kai1 zhi1	expense	0
+收入	shou1 ru4	income	0
+支出	zhi1 chu1	expenditure	0
+報銷	bao4 xiao1	to claim expenses	0
+差旅	cha1 lv3	business travel	0
+出差	chu1 chai1	business trip	0
+報表	bao4 biao3	report form	0
+圖表	tu2 biao3	chart	0
+統計	tong3 ji4	statistics	0
+文書	wen2 shu1	paperwork	0
+歸檔	gui1 dang4	to archive	0
+整理	zheng3 li3	to organize	0
+準備	zhun3 bei4	to prepare	0
+提供	ti2 gong1	to provide	0
+負責	fu4 ze2	to be responsible	0
+聯絡	lian2 luo4	to contact	0
+查詢	cha2 xun2	to inquire	0
+投訴	tou2 su4	complaint	0
+執行	zhi2 xing2	to execute	0
+管理	guan3 li3	to manage	0
+監督	jian1 du1	to supervise	0
+檢查	jian3 cha2	to check	0
+審批	shen3 pi1	to review and approve	0
+審計	shen3 ji4	audit	0
+維護	wei2 hu4	maintenance	0
+支援	zhi1 yuan2	support	0
+培訓	pei2 xun4	training	0
+考核	kao3 he2	assessment	0
+獎勵	jiang3 li4	reward	0
+處罰	chu3 fa2	penalty	0
+警告	jing3 gao4	warning	0
+
+# --- finance & accounting ---
+銀行	yin2 hang2	bank	1
+現金	xian4 jin1	cash	0
+支票	zhi1 piao4	cheque	0
+支票簿	zhi1 piao4 bu4	chequebook	0
+入數	ru4 shu4	to deposit (HK)	0
+過數	guo4 shu4	to transfer (HK)	0
+轉帳	zhuan3 zhang4	to transfer	0
+匯款	hui4 kuan3	remittance	0
+存款	cun2 kuan3	deposit	0
+提款	ti2 kuan3	withdrawal	0
+戶口	hu4 kou3	bank account	0
+結餘	jie2 yu2	balance	0
+月結	yue4 jie2	monthly statement	0
+對帳	dui4 zhang4	to reconcile	0
+帳單	zhang4 dan1	bill	0
+發票	fa1 piao4	invoice	1
+收據	shou1 ju4	receipt	0
+訂金	ding4 jin1	deposit (order)	0
+尾數	wei3 shu4	balance due	0
+逾期	yu2 qi1	overdue	0
+繳費	jiao3 fei4	to pay fees	0
+繳款	jiao3 kuan3	to pay	0
+零錢	ling2 qian2	change	0
+找續	zhao3 xu4	change (HK)	0
+面額	mian4 e2	denomination	0
+兌換	dui4 huan4	to exchange	0
+匯率	hui4 lv4	exchange rate	0
+外幣	wai4 bi4	foreign currency	0
+港幣	gang3 bi4	Hong Kong dollar	0
+美元	mei3 yuan2	US dollar	0
+人民幣	ren2 min2 bi4	Renminbi	0
+歐元	ou1 yuan2	Euro	0
+英鎊	ying1 bang4	British pound	0
+日圓	ri4 yuan2	Japanese yen	0
+報稅	bao4 shui4	to file tax	0
+稅務	shui4 wu4	tax affairs	0
+利得稅	li4 de2 shui4	profits tax (HK)	0
+薪俸稅	xin1 feng4 shui4	salaries tax (HK)	0
+增值稅	zeng1 zhi2 shui4	VAT	0
+帳目	zhang4 mu4	accounts	0
+記帳	ji4 zhang4	bookkeeping	0
+結算	jie2 suan4	settlement	0
+盈餘	ying2 yu2	surplus	0
+虧損	kui1 sun3	loss	0
+資本	zi1 ben3	capital	0
+利息	li4 xi1	interest	0
+貸款	dai4 kuan3	loan	0
+按揭	an4 jie1	mortgage	0
+
+# --- HR & employment ---
+薪金	xin1 jin1	salary	1
+人工	ren2 gong1	salary (HK)	0
+底薪	di3 xin1	base salary	0
+佣金	yong4 jin1	commission	0
+花紅	hua1 hong2	bonus (HK)	0
+獎金	jiang3 jin1	bonus	0
+津貼	jin1 tie1	allowance	0
+補貼	bu3 tie1	subsidy	0
+加班費	jia1 ban1 fei4	overtime pay	0
+雙糧	shuang1 liang2	13th month pay (HK)	0
+強積金	qiang2 ji1 jin1	MPF (HK)	0
+僱主	gu4 zhu3	employer	0
+僱員	gu4 yuan2	employee	0
+人力資源	ren2 li4 zi1 yuan2	human resources	0
+招聘	zhao1 pin4	recruitment	0
+應徵	ying4 zheng1	to apply for job	0
+求職	qiu2 zhi2	job seeking	0
+履歷	lv3 li4	CV	0
+面試	mian4 shi4	interview	0
+入職	ru4 zhi2	to join (company)	0
+在職	zai4 zhi2	on the job	0
+離職	li2 zhi2	to leave job	0
+辭職	ci2 zhi2	to resign	0
+解僱	jie3 gu4	to dismiss	0
+遣散	qian3 san4	redundancy	0
+退休	tui4 xiu1	retirement	0
+轉工	zhuan3 gong1	to change job (HK)	0
+跳槽	tiao4 cao2	to switch jobs	0
+全職	quan2 zhi2	full-time	0
+兼職	jian1 zhi2	part-time	0
+實習	shi2 xi2	internship	0
+試用期	shi4 yong4 qi1	probation period	0
+正式	zheng4 shi4	permanent	0
+臨時	lin2 shi2	temporary	0
+合約員工	he2 yue1 yuan2 gong1	contract staff	0
+請假	qing3 jia4	to take leave	1
+病假	bing4 jia4	sick leave	0
+年假	nian2 jia4	annual leave	0
+事假	shi4 jia4	personal leave	0
+產假	chan3 jia4	maternity leave	0
+醫生紙	yi1 sheng1 zhi3	doctor's certificate (HK)	0
+升職	sheng1 zhi2	promotion	0
+加薪	jia1 xin1	pay rise	0
+考勤	kao3 qin2	attendance	0
+打卡	da3 ka3	to clock in	0
+
+# --- orders & logistics ---
+合約	he2 yue1	contract	1
+條款	tiao2 kuan3	terms and conditions	0
+細則	xi4 ze2	detailed rules	0
+承諾	cheng2 nuo4	commitment	0
+責任	ze2 ren4	responsibility	0
+義務	yi4 wu4	obligation	0
+權利	quan2 li4	right	0
+法律	fa3 lv4	law	0
+違約	wei2 yue1	breach of contract	0
+賠償	pei2 chang2	compensation	0
+保險	bao3 xian3	insurance	0
+免責	mian3 ze2	disclaimer	0
+報價	bao4 jia4	quotation	0
+報價單	bao4 jia4 dan1	quotation sheet	0
+訂單	ding4 dan1	order	1
+訂貨	ding4 huo4	to order goods	0
+交貨	jiao1 huo4	delivery	0
+送貨	song4 huo4	to deliver	0
+收貨	shou1 huo4	to receive goods	0
+退貨	tui4 huo4	returns	0
+換貨	huan4 huo4	exchange	0
+驗收	yan4 shou1	acceptance check	0
+品質	pin3 zhi4	quality	0
+數量	shu4 liang4	quantity	0
+價錢	jia4 qian2	price	0
+優惠	you1 hui4	discount offer	0
+折扣	zhe2 kou4	discount	0
+存貨	cun2 huo4	stock	0
+倉庫	cang1 ku4	warehouse	0
+物流	wu4 liu2	logistics	0
+運輸	yun4 shu1	transport	0
+海運	hai3 yun4	sea freight	0
+空運	kong1 yun4	air freight	0
+貨物	huo4 wu4	goods	0
+樣板	yang4 ban3	sample	0
+包裝	bao1 zhuang1	packaging	0
+裝箱	zhuang1 xiang1	to box	0
+清單	qing1 dan1	checklist	0
+盤點	pan2 dian3	stocktake	0
+進口	jin4 kou3	import	0
+出口	chu1 kou3	export	0
+關稅	guan1 shui4	customs duty	0
+報關	bao4 guan1	customs declaration	0
+
+# --- HK places & transport ---
+香港	xiang1 gang3	Hong Kong	1
+九龍	jiu3 long2	Kowloon	0
+新界	xin1 jie4	New Territories	0
+中環	zhong1 huan2	Central	0
+金鐘	jin1 zhong1	Admiralty	0
+灣仔	wan1 zai3	Wan Chai	0
+銅鑼灣	tong2 luo2 wan1	Causeway Bay	0
+北角	bei3 jiao3	North Point	0
+太古	tai4 gu3	Taikoo	0
+尖沙咀	jian1 sha1 zui3	Tsim Sha Tsui	0
+佐敦	zuo3 dun1	Jordan	0
+旺角	wang4 jiao3	Mong Kok	0
+油麻地	you2 ma2 di4	Yau Ma Tei	0
+深水埗	shen1 shui3 bu4	Sham Shui Po	0
+荔枝角	li4 zhi1 jiao3	Lai Chi Kok	0
+九龍塘	jiu3 long2 tang2	Kowloon Tong	0
+觀塘	guan1 tang2	Kwun Tong	0
+沙田	sha1 tian2	Sha Tin	0
+荃灣	quan2 wan1	Tsuen Wan	0
+屯門	tun2 men2	Tuen Mun	0
+元朗	yuan2 lang3	Yuen Long	0
+上水	shang4 shui3	Sheung Shui	0
+大埔	da4 bu4	Tai Po	0
+將軍澳	jiang1 jun1 ao4	Tseung Kwan O	0
+東涌	dong1 chong1	Tung Chung	0
+機場	ji1 chang3	airport	0
+地鐵	di4 tie3	MTR	0
+港鐵	gang3 tie3	MTR	0
+巴士	ba1 shi4	bus	0
+小巴	xiao3 ba1	minibus	0
+的士	di2 shi4	taxi	0
+電車	dian4 che1	tram	0
+渡輪	du4 lun2	ferry	0
+輕鐵	qing1 tie3	light rail	0
+八達通	ba1 da2 tong1	Octopus card	0
+交通	jiao1 tong1	transport	0
+塞車	sai1 che1	traffic jam	0
+泊車	bo2 che1	to park	0
+車費	che1 fei4	fare	0
+
+# --- weather & holidays (HK office) ---
+颱風	tai2 feng1	typhoon	0
+暴雨	bao4 yu3	rainstorm	0
+八號風球	ba1 hao4 feng1 qiu2	typhoon signal 8	0
+黑雨	hei1 yu3	black rainstorm	0
+紅雨	hong2 yu3	red rainstorm	0
+停工	ting2 gong1	work suspension	0
+復工	fu4 gong1	return to work	0
+新年	xin1 nian2	New Year	0
+聖誕	sheng4 dan4	Christmas	0
+
+# --- lunch & daily ---
+午餐	wu3 can1	lunch	0
+午膳	wu3 shan4	lunch (formal)	0
+早餐	zao3 can1	breakfast	0
+晚餐	wan3 can1	dinner	0
+下午茶	xia4 wu3 cha2	afternoon tea	0
+外賣	wai4 mai4	takeaway	0
+堂食	tang2 shi2	dine-in	0
+飯盒	fan4 he2	lunch box	0
+茶餐廳	cha2 can1 ting1	cha chaan teng	0
+咖啡	ka1 fei1	coffee	0
+奶茶	nai3 cha2	milk tea	0
+檸檬茶	ning2 meng2 cha2	lemon tea	0
+汽水	qi4 shui3	soft drink	0

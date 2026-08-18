@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.cache/
+.DS_Store
+.playwright-mcp/
+
+# Planning / prompt internals — intentionally not public
+docs/GOAL_PROMPT.md
+docs/GOAL_CONDITION.md
+docs/9up/
+docs/phase1/RESEARCH.md
+docs/phase2/
+docs/phase4/
