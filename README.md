@@ -1,4 +1,4 @@
-# 拼音打字學習 (PINYIN Learner)
+# 中文拼音打字學習 (PINYIN Learner)
 
 A self-contained web app that teaches **absolute beginners** to type Traditional
 Chinese with Mandarin pinyin — no installation, no accounts, no backend.
