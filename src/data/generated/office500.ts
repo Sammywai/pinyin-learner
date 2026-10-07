@@ -1,4 +1,4 @@
-// GENERATED from docs/phase1/hk-office-500.tsv by scripts/build-office500.mjs — do not edit.
+// GENERATED from data/hk-office-500.tsv by scripts/build-office500.mjs — do not edit.
 // CC BY-SA 4.0 word list (see THIRD_PARTY_NOTICES.md); pinyin verified against CC-CEDICT.
 import type { WordEntry } from "../../types";
 

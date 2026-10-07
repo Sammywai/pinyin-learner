@@ -68,11 +68,11 @@ describe("vocab integrity", () => {
 });
 
 describe("lesson integrity", () => {
-  it("lesson ids unique and in the frozen curriculum order", () => {
+  it("lesson ids unique, with the foundation before letter families", () => {
     const ids = LESSONS.map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
-    const ORDER = ["l1", "l2", "l3", "l4", "s1", "s2", "s3", "w1", "l5", "l6", "l7", "l8", "l9"];
-    expect(ids).toEqual(ORDER);
+    expect(ids.slice(0, 4)).toEqual(["intro", "parts", "blend", "hello"]);
+    expect(LESSONS.slice(0, 4).every((lesson) => lesson.stage === "start")).toBe(true);
   });
 
   it("every lesson has steps and every step parses", () => {

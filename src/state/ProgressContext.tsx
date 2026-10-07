@@ -1,80 +1,51 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import type { LessonId, Progress } from "../types";
-import { DEFAULT_PROGRESS, loadProgress, saveProgress } from "./progress";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { LearningStats, LessonId, Progress } from "../types";
+import { freshProgress, loadProgress, saveProgress } from "./progress";
 
 export type ProgressAction =
-  | {
-      type: "completeLesson";
-      lessonId: LessonId;
-      errors: number;
-      chars: number;
-      firstPickCorrect: number;
-      keystrokes: number;
-    }
+  | { type: "completeLesson"; lessonId: LessonId; errors: number; chars: number; firstPickCorrect: number; keystrokes: number; assisted: boolean }
+  | { type: "resumeLesson"; lessonId: LessonId; stepId: string; stats: LearningStats }
   | { type: "reset" };
 
-function reducer(progress: Progress, action: ProgressAction): Progress {
-  switch (action.type) {
-    case "completeLesson": {
-      const prev = progress.completedLessons[action.lessonId];
-      const next: Progress = {
-        ...progress,
-        completedLessons: {
-          ...progress.completedLessons,
-          [action.lessonId]: { doneAt: Date.now(), errors: action.errors },
-        },
-        totals: {
-          charsCommitted: progress.totals.charsCommitted + action.chars,
-          firstPickCorrect: progress.totals.firstPickCorrect + action.firstPickCorrect,
-          pinyinKeystrokes: progress.totals.pinyinKeystrokes + action.keystrokes,
-        },
-      };
-      // Re-complete keeps the first timestamp.
-      if (prev) {
-        next.completedLessons[action.lessonId] = { doneAt: prev.doneAt, errors: action.errors };
-      }
-      return next;
-    }
-    case "reset":
-      return { ...DEFAULT_PROGRESS, lastVisit: new Date().toISOString() };
-  }
+export function reduceProgress(progress: Progress, action: ProgressAction): Progress {
+  if (action.type === "reset") return { ...freshProgress(), legacyCompletedLessons: progress.legacyCompletedLessons };
+  if (action.type === "resumeLesson") return {
+    ...progress, lastLesson: action.lessonId,
+    resumeLessons: { ...progress.resumeLessons, [action.lessonId]: { stepId: action.stepId, stats: { ...action.stats } } },
+  };
+  const previous = progress.completedLessons[action.lessonId];
+  const resumes = { ...progress.resumeLessons };
+  delete resumes[action.lessonId];
+  return {
+    ...progress, resumeLessons: resumes, lastLesson: undefined,
+    completedLessons: { ...progress.completedLessons, [action.lessonId]: {
+      doneAt: previous?.doneAt ?? Date.now(), errors: action.errors,
+      independent: previous?.independent === true || !action.assisted,
+    } },
+    totals: {
+      charsCommitted: progress.totals.charsCommitted + action.chars,
+      firstPickCorrect: progress.totals.firstPickCorrect + action.firstPickCorrect,
+      pinyinKeystrokes: progress.totals.pinyinKeystrokes + action.keystrokes,
+    },
+  };
 }
-
-interface ProgressContextValue {
-  progress: Progress;
-  dispatch: (action: ProgressAction) => void;
-}
-
-const ProgressContext = createContext<ProgressContextValue | null>(null);
-
+interface Value { progress: Progress; dispatch: (action: ProgressAction) => void }
+const Context = createContext<Value | null>(null);
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  const [progress, setProgress] = useState<Progress>(() => loadProgress());
-  const progressRef = useRef(progress);
-  progressRef.current = progress;
-
+  const [progress, setProgress] = useState(loadProgress);
+  const ref = useRef(progress);
+  useEffect(() => { saveProgress(ref.current); }, []);
   const dispatch = useCallback((action: ProgressAction) => {
-    // Synchronous persist: dispatch fires only at lesson completion, and a
-    // learner closing the tab right after finishing must not lose progress.
-    const next = reducer(progressRef.current, action);
-    progressRef.current = next;
-    setProgress(next);
+    const next = reduceProgress(ref.current, action);
+    ref.current = next;
     saveProgress(next);
+    setProgress(next);
   }, []);
-
   const value = useMemo(() => ({ progress, dispatch }), [progress, dispatch]);
-  return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
-
-export function useProgress(): ProgressContextValue {
-  const ctx = useContext(ProgressContext);
-  if (!ctx) throw new Error("useProgress must be used inside ProgressProvider");
-  return ctx;
+export function useProgress(): Value {
+  const value = useContext(Context);
+  if (!value) throw new Error("useProgress must be used inside ProgressProvider");
+  return value;
 }

@@ -4,6 +4,7 @@ import { UI } from "../../data/uiStrings";
 import { syllableDisplay } from "../../data/tonemarks";
 import TypingArea, { type Commit } from "../TypingArea";
 import TargetDisplay from "../TargetDisplay";
+import ExerciseCompletion from "./ExerciseCompletion";
 
 interface Props {
   def: Extract<ExerciseDef, { kind: "type-chars" }>;
@@ -13,19 +14,22 @@ interface Props {
     firstPick: number;
     keystrokes: number;
   }) => void;
+  onAssistance?: () => void;
 }
 
 /**
  * The core drill: type pinyin → pick candidate. Per-char by default;
  * allowPhrase enables committing a whole word via phrase candidate.
  */
-export default function TypeExercise({ def, onDone }: Props) {
+export default function TypeExercise({ def, onDone, onAssistance }: Props) {
   const [idx, setIdx] = useState(0);
   const [attempted, setAttempted] = useState(false); // picked wrong this item?
   const [wrongSlot, setWrongSlot] = useState(false); // yellow flash on target slot
   const [flash, setFlash] = useState<"wrong" | null>(null); // red flash on buffer
   const [msg, setMsg] = useState<"wrongPinyin" | "wrongChar" | null>(null);
   const [stats, setStats] = useState({ errors: 0, chars: 0, firstPick: 0, keystrokes: 0 });
+  const [hint, setHint] = useState(false);
+  const [buffer, setBuffer] = useState("");
 
   const items = def.items;
   const current = items[idx];
@@ -66,6 +70,7 @@ export default function TypeExercise({ def, onDone }: Props) {
           }));
           setAttempted(false);
           setMsg(null);
+          setHint(false);
           setIdx((i) => i + 1);
         } else if (commit.syllable === current.syllable) {
           // right letters, wrong homophone pick
@@ -102,6 +107,7 @@ export default function TypeExercise({ def, onDone }: Props) {
         }));
         setAttempted(false);
         setMsg(null);
+        setHint(false);
         setIdx((i) => i + covered);
       } else {
         setAttempted(true);
@@ -124,7 +130,7 @@ export default function TypeExercise({ def, onDone }: Props) {
   }, [current, idx, items.length, wrongSlot]);
 
   if (idx >= items.length) {
-    return <p className="text-xl text-emerald-700">{UI.exercises.done}</p>;
+    return <ExerciseCompletion kind="characters" items={items.map((item) => ({ char: item.char, code: item.syllable.replace(/ü/g, "v") }))} errors={stats.errors} />;
   }
 
   return (
@@ -134,7 +140,7 @@ export default function TypeExercise({ def, onDone }: Props) {
         <div className="text-sm text-slate-500">
           字 {idx + 1} / {items.length}
         </div>
-        <div className="flex gap-1">
+        <div className="exercise-progress-dots">
           {items.map((_, i) => (
             <div
               key={i}
@@ -147,16 +153,18 @@ export default function TypeExercise({ def, onDone }: Props) {
         </div>
       </div>
       <TargetDisplay slots={slots} />
-      {(current.gloss || current.tone) && (
+      {current.gloss && (
         <p className="mt-2 text-sm text-slate-600">
           {current.gloss && <span>意思：{current.gloss}</span>}
-          {current.tone !== undefined && (
-            <span className="pinyin-mono ml-3 text-blue-700">
-              {syllableDisplay(current.syllable, current.tone)}
-            </span>
-          )}
         </p>
       )}
+      {def.allowPhrase && current.word && <p className="phrase-target">詞語目標：<strong>{current.word}</strong></p>}
+      {(def.support === "guided" || hint) && <div className="typing-guide">
+        <span>讀音 <strong className="pinyin-mono">{current.reading ?? syllableDisplay(current.syllable, current.tone ?? 0)}</strong></span>
+        <div>鍵盤輸入：{[...current.syllable.replace(/ü/g, "v")].map((key, i) => <kbd key={i} className={i === buffer.length ? "key-next" : ""}>{key}</kbd>)}</div>
+        <p>按順序輸入，再揀選「{current.char}」。</p>
+      </div>}
+      {def.support === "independent" && !hint && <button className="quiet-button" onClick={() => { setHint(true); onAssistance?.(); }}>需要提示</button>}
       {def.allowPhrase && (
         <p className="mt-2 text-sm text-emerald-700">{UI.typing.phraseShortcut}</p>
       )}
@@ -167,11 +175,12 @@ export default function TypeExercise({ def, onDone }: Props) {
         <TypingArea
           enabled
           allowPhrase={def.allowPhrase}
-          markChar={def.markCorrectChar ? current.char : undefined}
+          markChar={def.markCorrectChar || hint ? current.char : undefined}
           forcePage2={current.forcePage2 ? { syllable: current.syllable, char: current.char } : undefined}
           onCommit={onCommit}
           flash={flash}
           onKeystroke={() => setStats((s) => ({ ...s, keystrokes: s.keystrokes + 1 }))}
+          onBufferChange={setBuffer}
         />
       </div>
       {msg && (

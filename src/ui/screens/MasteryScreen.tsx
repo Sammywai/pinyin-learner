@@ -4,6 +4,9 @@ import { OFFICE500 } from "../../data/generated/office500";
 import { loadFullDict } from "../../engine/fullDict";
 import TypingArea, { type Commit } from "../TypingArea";
 import CommitStrip, { type CommittedItem } from "../CommitStrip";
+import { evaluateMasteryCommit } from "../../state/masteryAttempt";
+import { remainingRoundSeconds } from "../../state/masteryTimer";
+import PracticeIcon from "../PracticeIcon";
 
 interface Props {
   onExit: () => void;
@@ -15,40 +18,10 @@ const ROUND_S = 60;
 const ROUNDS = 3;
 const MASTERY_KEY = "pinyin-learner:mastery";
 
-// Deterministic 10-item quizzes over the drill set.
-// tone quiz: char → correct toned pinyin + 3 distractors
-const TONE_QUIZ = [
-  { char: "好", answer: "hǎo", options: ["hǎo", "háo", "hào", "hái"] },
-  { char: "工", answer: "gōng", options: ["gōng", "gòng", "góng", "gāng"] },
-  { char: "作", answer: "zuò", options: ["zuò", "zuō", "zuó", "zhòu"] },
-  { char: "會", answer: "huì", options: ["huì", "huí", "huī", "hài"] },
-  { char: "電", answer: "diàn", options: ["diàn", "diān", "dián", "dàn"] },
-  { char: "話", answer: "huà", options: ["huà", "huā", "huá", "fà"] },
-  { char: "文", answer: "wén", options: ["wén", "wèn", "wēn", "wán"] },
-  { char: "件", answer: "jiàn", options: ["jiàn", "jiān", "jiǎn", "qiàn"] },
-  { char: "香", answer: "xiāng", options: ["xiāng", "xiáng", "xiǎng", "shāng"] },
-  { char: "港", answer: "gǎng", options: ["gǎng", "gāng", "gàng", "gǎn"] },
-];
-// meaning quiz: gloss → correct drill word + 3 drill-word distractors
-const MEANING_QUIZ = [
-  { gloss: "meeting", answer: "會議", options: ["會議", "開會", "工作", "報告"] },
-  { gloss: "invoice", answer: "發票", options: ["發票", "收據", "訂單", "帳單"] },
-  { gloss: "colleague", answer: "同事", options: ["同事", "客戶", "老闆", "員工"] },
-  { gloss: "contract", answer: "合約", options: ["合約", "訂單", "條款", "報價"] },
-  { gloss: "salary", answer: "薪金", options: ["薪金", "花紅", "佣金", "人工"] },
-  { gloss: "bank", answer: "銀行", options: ["銀行", "戶口", "存款", "貸款"] },
-  { gloss: "email", answer: "電郵", options: ["電郵", "電話", "電腦", "郵件"] },
-  { gloss: "company", answer: "公司", options: ["公司", "辦公室", "企業", "部門"] },
-  { gloss: "report", answer: "報告", options: ["報告", "報表", "通告", "記錄"] },
-  { gloss: "to take leave", answer: "請假", options: ["請假", "放假", "病假", "年假"] },
-];
-
 type Stage =
   | { kind: "intro" }
   | { kind: "round"; round: number } // 1..ROUNDS
   | { kind: "between"; round: number; result: RoundResult }
-  | { kind: "tone" }
-  | { kind: "meaning" }
   | { kind: "result" };
 
 interface RoundResult {
@@ -58,12 +31,7 @@ interface RoundResult {
   chars: number;
 }
 
-/**
- * 掌握測試: the formal check that a learner hits the job target
- * (≥20 字/分鐘, ≥90% first-pick over the HK office 500 list) plus a
- * pinyin/tone quiz and a meaning quiz over the 20 drill words. Results are
- * stored locally and shown as a copyable summary for the pilot observer.
- */
+/** Three timed typing rounds. Results describe this sample, not overall language mastery. */
 export default function MasteryScreen({ onExit }: Props) {
   const [data, setData] = useState<FullDictData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,16 +41,16 @@ export default function MasteryScreen({ onExit }: Props) {
   const [partial, setPartial] = useState("");
   const [attempted, setAttempted] = useState(false);
   const [flash, setFlash] = useState<"wrong" | null>(null);
+  const [feedback, setFeedback] = useState<{ kind: "wrong" | "correct" | "partial"; text: string } | null>(null);
   const [chars, setChars] = useState(0);
   const [firstPick, setFirstPick] = useState(0);
   const [wordsDone, setWordsDone] = useState(0);
   const [items, setItems] = useState<CommittedItem[]>([]);
   const [rounds, setRounds] = useState<RoundResult[]>([]);
-  const [toneScore, setToneScore] = useState<number | null>(null);
-  const [meaningScore, setMeaningScore] = useState<number | null>(null);
-  const [quizIdx, setQuizIdx] = useState(0);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<"pending" | "saved" | "error">("pending");
   const nextId = useRef(1);
+  const deadline = useRef(0);
+  const capturedRound = useRef(0);
   const target = OFFICE500[idx % OFFICE500.length];
 
   useEffect(() => {
@@ -97,13 +65,16 @@ export default function MasteryScreen({ onExit }: Props) {
 
   useEffect(() => {
     if (stage.kind !== "round") return;
-    const t = window.setInterval(() => setTimeLeft((s) => Math.max(0, s - 1)), 1000);
+    const update = () => setTimeLeft(remainingRoundSeconds(deadline.current, Date.now()));
+    const t = window.setInterval(update, 250);
+    update();
     return () => window.clearInterval(t);
   }, [stage]);
 
   // Round over: capture result, show the between-stage.
   useEffect(() => {
-    if (stage.kind !== "round" || timeLeft > 0) return;
+    if (stage.kind !== "round" || timeLeft > 0 || capturedRound.current === stage.round) return;
+    capturedRound.current = stage.round;
     const cpm = Math.round((chars / ROUND_S) * 60);
     const accuracy = wordsDone > 0 ? Math.round((firstPick / wordsDone) * 100) : 0;
     const r: RoundResult = { cpm, accuracy, words: wordsDone, chars };
@@ -118,14 +89,18 @@ export default function MasteryScreen({ onExit }: Props) {
   }, [flash]);
 
   const startRound = () => {
+    if (!dict) return;
     setIdx(0);
     setPartial("");
     setAttempted(false);
+    setFeedback(null);
+    setFlash(null);
     setChars(0);
     setFirstPick(0);
     setWordsDone(0);
     setItems([]);
     setTimeLeft(ROUND_S);
+    deadline.current = Date.now() + ROUND_S * 1000;
     setStage({ kind: "round", round: rounds.length + 1 });
   };
 
@@ -156,13 +131,20 @@ export default function MasteryScreen({ onExit }: Props) {
 
   const onCommit = useCallback(
     (commit: Commit) => {
-      if (stage.kind !== "round") return;
-      const typed = commit.kind === "word" ? commit.word.word.trad : commit.kind === "char" ? commit.char : "";
-      const now = partial + typed;
-      if (now === target.trad) {
-        setChars((c) => c + target.trad.length);
+      if (stage.kind !== "round" || remainingRoundSeconds(deadline.current, Date.now()) <= 0) return;
+      const text = commit.kind === "word" ? commit.word.word.trad : commit.kind === "char" ? commit.char : commit.text;
+      const typed = text + (commit.kind === "text" ? "" : commit.punct ?? "");
+      const pick = evaluateMasteryCommit(target.trad, { partial, attempted }, commit);
+      if (pick.status === "ignored") {
+        setFeedback({ kind: "partial", text: "請輸入拼音，再用 Space／Enter 或候選字數字鍵揀選目標詞語。這題不需要標點。" });
+        return;
+      }
+      setPartial(pick.partial);
+      setAttempted(pick.attempted);
+      if (pick.status === "complete") {
+        setChars((c) => c + [...target.trad].length);
         setWordsDone((w) => w + 1);
-        if (!attempted) setFirstPick((f) => f + 1);
+        if (pick.firstTry) setFirstPick((f) => f + 1);
         setItems((xs) => [
           ...xs,
           {
@@ -176,213 +158,159 @@ export default function MasteryScreen({ onExit }: Props) {
             })),
           },
         ]);
-        setPartial("");
-        setAttempted(false);
+        setFeedback({ kind: "correct", text: `「${target.trad}」輸入正確。繼續下一個詞。` });
         setIdx((i) => i + 1);
-      } else if (target.trad.startsWith(now)) {
-        setPartial(now);
-        setAttempted(true);
+      } else if (pick.status === "partial") {
+        setFeedback({ kind: "partial", text: `已輸入「${pick.partial}」，接著輸入「${target.trad.slice(pick.partial.length)}」。` });
       } else {
-        setAttempted(true);
+        setFeedback({ kind: "wrong", text: `揀了「${typed}」。目標是「${target.trad}」；重新輸入拼音，再揀選目標字。` });
         setFlash("wrong");
       }
     },
     [stage, partial, attempted, target],
   );
 
-  const best = rounds.reduce<RoundResult | null>(
-    (b, r) => (b === null || r.cpm > b.cpm ? r : b),
-    null,
-  );
-  const passed =
-    best !== null && best.cpm >= TARGET_CPM && best.accuracy >= TARGET_ACC && (toneScore ?? 0) >= 8 && (meaningScore ?? 0) >= 8;
+  const passed = rounds.some((r) => r.cpm >= TARGET_CPM && r.accuracy >= TARGET_ACC);
 
   const summary = () => {
     const lines = [
       `掌握測試 ${new Date().toLocaleDateString("zh-HK")} ${new Date().toLocaleTimeString("zh-HK")}`,
       ...rounds.map((r, i) => `第${i + 1}輪：${r.cpm} 字/分鐘，一揀即中 ${r.accuracy}%（${r.words} 詞）`),
-      `聲調測驗：${toneScore}/10`,
-      `意思測驗：${meaningScore}/10`,
-      `目標：≥${TARGET_CPM} 字/分鐘、≥${TARGET_ACC}% 一揀即中、每測驗 ≥8/10 → ${passed ? "PASS" : "FAIL"}`,
+      `目標：≥${TARGET_CPM} 字/分鐘、≥${TARGET_ACC}% 一揀即中 → ${passed ? "PASS" : "FAIL"}`,
     ];
     return lines.join("\n");
   };
 
   useEffect(() => {
-    if (stage.kind === "result" && !saved && toneScore !== null && meaningScore !== null && rounds.length >= ROUNDS) {
+    if (stage.kind === "result" && saved === "pending" && rounds.length >= ROUNDS) {
       try {
         localStorage.setItem(
           MASTERY_KEY,
-          JSON.stringify({ date: new Date().toISOString(), rounds, toneScore, meaningScore, passed }),
+          JSON.stringify({ curriculumVersion: 2, date: new Date().toISOString(), rounds, passed }),
         );
+        setSaved("saved");
       } catch {
-        /* storage best-effort */
+        setSaved("error");
       }
-      setSaved(true);
     }
-  }, [stage, saved, toneScore, meaningScore, rounds, passed]);
-
-  const toneItem = TONE_QUIZ[quizIdx];
-  const meaningItem = MEANING_QUIZ[quizIdx];
+  }, [stage, saved, rounds, passed]);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="mb-4 flex items-center justify-between">
-        <button onClick={onExit} className="text-sm text-slate-500 hover:text-slate-700">
-          ← 返回
-        </button>
-        <h2 className="text-xl font-bold">掌握測試</h2>
-      </div>
+    <main className="practice-session">
+      <header className="practice-session-header">
+        <h1><PracticeIcon kind="target" />掌握測試</h1>
+        <p>三輪實際打字，記錄完成字數與選字表現。</p>
+      </header>
 
-      {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-red-700">字典載入失敗：{error}</p>}
+      {error && <p role="alert" className="practice-status" data-kind="wrong">字典載入失敗：{error}</p>}
 
       {stage.kind === "intro" && (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <p className="mb-4 text-lg">
-            正式測試：{ROUNDS} 輪速度打字（每輪 {ROUND_S} 秒），再考聲調和意思。
-          </p>
-          <p className="mb-1 text-sm text-slate-600">速度目標：{TARGET_CPM} 字/分鐘，一揀即中 ≥{TARGET_ACC}%</p>
-          <p className="mb-4 text-sm text-slate-600">聲調測驗和意思測驗：各 10 題，目標 8/10</p>
+        <section className="practice-task-card">
+          <div className="practice-round-meta"><span>辦公室詞語</span><span>{ROUNDS} 輪 · 每輪 {ROUND_S} 秒</span></div>
+          <h2>把看到的詞，打成中文字。</h2>
+          <p className="practice-rule">輸入拼音，再按 Space／Enter 或候選字數字鍵揀字。可以整詞輸入，也可以逐字完成。</p>
+          <div className="practice-score-grid">
+            <div><strong>{TARGET_CPM}</strong><span>字／分鐘參考目標</span></div>
+            <div><strong>{TARGET_ACC}%</strong><span>完成詞語一揀即中</span></div>
+            <div><strong>{ROUNDS}</strong><span>輪實際輸入</span></div>
+          </div>
+          <p className="practice-rule">先打準，再打快。同一輪達到兩項參考目標才計達標；結果只反映這次打字。</p>
+          <div className="practice-actions">
           <button
             onClick={startRound}
-            className="rounded-lg bg-blue-600 px-8 py-3 text-xl text-white hover:bg-blue-700"
+            disabled={!dict}
+            className="primary-button"
           >
-            開始測試
+            {dict ? "開始測試" : "正在載入字典…"}
           </button>
-        </div>
+          </div>
+        </section>
       )}
 
       {stage.kind === "between" && (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <h2 className="mb-2 text-xl font-bold">第 {stage.round} 輪完成</h2>
-          <p className="mb-1">
-            速度：<span className="font-bold">{stage.result.cpm} 字/分鐘</span>
-          </p>
-          <p className="mb-3">
-            一揀即中：<span className="font-bold">{stage.result.accuracy}%</span>（{stage.result.words} 詞）
-          </p>
+        <section className="practice-result">
+          <div className="practice-round-meta"><span>第 {stage.round} / {ROUNDS} 輪</span><span>60 秒結束</span></div>
+          <h2>第 {stage.round} 輪完成</h2>
+          <div className="practice-score-grid">
+            <div><strong>{stage.result.cpm}</strong><span>字／分鐘</span></div>
+            <div><strong>{stage.result.accuracy}%</strong><span>完成詞語一揀即中</span></div>
+            <div><strong>{stage.result.words}</strong><span>詞 · {stage.result.chars} 字</span></div>
+          </div>
+          <p className="practice-rule">正確逐字完成和整詞輸入都計分；選錯後修正的詞不算一揀即中。</p>
+          <div className="practice-actions">
           <button
             onClick={() => {
-              setQuizIdx(0);
-              if (stage.round >= ROUNDS) setStage({ kind: "tone" });
+              if (stage.round >= ROUNDS) setStage({ kind: "result" });
               else startRound();
             }}
-            className="rounded-lg bg-blue-600 px-6 py-3 text-lg text-white hover:bg-blue-700"
+            className="primary-button"
           >
-            {stage.round >= ROUNDS ? "開始聲調測驗" : `開始第 ${stage.round + 1} 輪`}
+            {stage.round >= ROUNDS ? "查看打字結果" : `開始第 ${stage.round + 1} 輪`}
           </button>
-        </div>
+          </div>
+        </section>
       )}
 
       {stage.kind === "round" && dict && (
         <>
-          <div className="mb-4 flex items-center justify-between">
-            <div className="text-3xl font-bold tabular-nums text-blue-800">
-              ⏱ {timeLeft} <span className="text-lg">（第 {stage.round} / {ROUNDS} 輪）</span>
-            </div>
-            <div className="text-lg">
+          <div className="practice-round-meta">
+            <span>第 {stage.round} / {ROUNDS} 輪</span>
+            <strong aria-label={`剩餘 ${timeLeft} 秒`}>{timeLeft} 秒</strong>
+            <div className="practice-stats-inline">
               <span className="font-bold">{wordsDone}</span> 詞 · <span className="font-bold">{chars}</span> 字
             </div>
           </div>
-          <div className="mb-4 rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm">
-            <p className="text-3xl font-bold">{target.trad}</p>
-            <p className="mt-1 text-sm text-slate-500">{target.gloss}</p>
+          <section className="practice-task-card">
+            <span className="practice-rule">請輸入這個詞</span>
+            <p className="practice-target">{target.trad}</p>
             {partial && (
-              <p className="mt-2 text-xl text-slate-600">
-                已輸入：{partial}
-                <span className="ml-2 text-slate-400">（共 {target.trad.length} 字）</span>
+              <p className="practice-rule">
+                已輸入「{partial}」 · 還需輸入「{target.trad.slice(partial.length)}」
               </p>
             )}
-          </div>
-          <TypingArea enabled dict={dict} allowPhrase onCommit={onCommit} flash={flash} />
+            {partial && <button className="secondary-button" type="button" onClick={() => { setPartial(""); setFeedback({ kind: "partial", text: "已清除完成的部分，重新輸入整個詞。" }); }}>重新輸入這個詞</button>}
+            <p className="practice-rule">打拼音 → 揀選中文字。揀對整個詞才會換下一題。</p>
+            {feedback && <p role="status" className="practice-status" data-kind={feedback.kind}>{feedback.text}</p>}
+          </section>
+          <TypingArea enabled={timeLeft > 0} showKeyboard dict={dict} allowPhrase onCommit={onCommit} flash={flash} />
           <CommitStrip items={items} />
         </>
       )}
-      {stage.kind === "round" && !dict && <p className="text-slate-500">正在載入字典…</p>}
-
-      {stage.kind === "tone" && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="mb-1 text-sm text-slate-500">聲調測驗 {quizIdx + 1} / {TONE_QUIZ.length}：這個字的拼音是？</p>
-          <p className="mb-4 text-5xl font-bold">{toneItem.char}</p>
-          <div className="grid grid-cols-2 gap-3">
-            {toneItem.options.map((o) => (
-              <button
-                key={o}
-                onClick={() => {
-                  setToneScore((s) => (s ?? 0) + (o === toneItem.answer ? 1 : 0));
-                  if (quizIdx + 1 >= TONE_QUIZ.length) {
-                    setQuizIdx(0);
-                    setStage({ kind: "meaning" });
-                  } else setQuizIdx((i) => i + 1);
-                }}
-                className="pinyin-mono rounded-lg border-2 border-slate-300 p-3 text-2xl hover:bg-blue-50"
-              >
-                {o}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {stage.kind === "meaning" && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="mb-1 text-sm text-slate-500">意思測驗 {quizIdx + 1} / {MEANING_QUIZ.length}：哪個詞語的意思是「{meaningItem.gloss}」？</p>
-          <div className="grid grid-cols-2 gap-3">
-            {meaningItem.options.map((o) => (
-              <button
-                key={o}
-                onClick={() => {
-                  setMeaningScore((s) => (s ?? 0) + (o === meaningItem.answer ? 1 : 0));
-                  if (quizIdx + 1 >= MEANING_QUIZ.length) setStage({ kind: "result" });
-                  else setQuizIdx((i) => i + 1);
-                }}
-                className="rounded-lg border-2 border-slate-300 p-3 text-2xl hover:bg-blue-50"
-              >
-                {o}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {stage.kind === "round" && !dict && <p role="status">正在載入字典…</p>}
 
       {stage.kind === "result" && (
-        <div className="rounded-xl border border-blue-300 bg-blue-50 p-8 text-center">
-          <h2 className="mb-3 text-2xl font-bold text-blue-800">
-            {passed ? "達到目標！" : "未達標，繼續練習"}
+        <section className="practice-result">
+          <div className="practice-round-meta"><span>三輪結果</span><span>{saved === "saved" ? "已記錄在這個瀏覽器" : saved === "error" ? "無法儲存，請複製結果保留" : "正在儲存結果…"}</span></div>
+          <h2>
+            {passed ? "這次打字達到參考目標" : "這次打字結果"}
           </h2>
           {rounds.map((r, i) => (
-            <p key={i} className="mb-1">
-              第 {i + 1} 輪：<span className="font-bold">{r.cpm} 字/分鐘</span>，一揀即中 {r.accuracy}%（{r.words} 詞）
-            </p>
+            <div key={i} className="practice-score-grid" aria-label={`第 ${i + 1} 輪結果`}>
+              <div><strong>{r.cpm}</strong><span>第 {i + 1} 輪 · 字／分鐘</span></div>
+              <div><strong>{r.accuracy}%</strong><span>完成詞語一揀即中</span></div>
+              <div><strong>{r.words}</strong><span>詞 · {r.chars} 字</span></div>
+            </div>
           ))}
-          <p className="mb-1">
-            聲調測驗：<span className="font-bold">{toneScore}/10</span>
+          <p className="practice-rule">
+            目標：{TARGET_CPM} 字/分鐘、≥{TARGET_ACC}% 一揀即中
           </p>
-          <p className="mb-3">
-            意思測驗：<span className="font-bold">{meaningScore}/10</span>
-          </p>
-          <p className="mb-3 text-sm text-slate-600">
-            目標：{TARGET_CPM} 字/分鐘、≥{TARGET_ACC}% 一揀即中、每測驗 ≥8/10
-          </p>
-          <div className="mx-auto mb-3 max-w-md rounded-lg bg-white p-3 text-left">
-            <pre className="whitespace-pre-wrap text-xs">{summary()}</pre>
-          </div>
-          <div className="flex justify-center gap-3">
+          <p className="practice-rule">結果不代表整套拼音已掌握。回到章節練習，把不熟的聲韻再練一次。</p>
+          <div className="practice-actions">
             <button
               onClick={() => navigator.clipboard?.writeText(summary()).catch(() => {})}
-              className="rounded-lg border border-blue-400 px-4 py-2 text-blue-700 hover:bg-blue-100"
+              className="secondary-button"
             >
               複製結果
             </button>
             <button
               onClick={onExit}
-              className="rounded-lg bg-blue-600 px-6 py-2 text-lg text-white hover:bg-blue-700"
+              className="primary-button"
             >
-              完成
+              回到練習
             </button>
           </div>
-        </div>
+        </section>
       )}
-    </div>
+    </main>
   );
 }

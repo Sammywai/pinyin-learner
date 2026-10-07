@@ -8,17 +8,16 @@
  */
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 5205;
-const EXE = join(
-  homedir(),
-  "Library/Caches/ms-playwright/chromium-1217/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
-);
+const BASE = process.env.BASE_URL || `http://127.0.0.1:${PORT}/`;
+const caches = join(homedir(), 'Library/Caches/ms-playwright');
+const EXE = process.env.CHROMIUM_PATH || readdirSync(caches).filter((p) => p.startsWith('chromium-')).sort().reverse().map((p) => join(caches, p, 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing')).find(existsSync);
 const N_PER_BUCKET = 100;
 
 // LCG for reproducible sampling
@@ -34,10 +33,11 @@ async function main() {
   // word pool: rows ranked < 20 (word chips show the first 20) with chars
   // that all have char-dict rows (typeable char-by-char too).
   const pool = [];
+  const availableChars = new Set(Object.values(dict.chars).flatMap((rows) => rows.map((row) => row[0])));
   for (const [key, rows] of Object.entries(dict.words)) {
     const top = rows.slice(0, 20);
     for (const [trad, pinyin, gloss] of top) {
-      if ([...trad].some((c) => !Object.values(dict.chars).some((rs) => rs.some((r) => r[0] === c)))) continue;
+      if ([...trad].some((c) => !availableChars.has(c))) continue;
       pool.push({ key, trad, pinyin, gloss });
     }
   }
@@ -55,29 +55,16 @@ async function main() {
   }
   console.log(`sampled ${sample.length} words (pool ${pool.length})`);
 
-  const server = spawn(join(ROOT, "node_modules/.bin/vite"), ["--port", String(PORT), "--strictPort"], {
+  const server = process.env.BASE_URL ? null : spawn(join(ROOT, "node_modules/.bin/vite"), ["--port", String(PORT), "--strictPort"], {
     cwd: ROOT,
     stdio: "ignore",
   });
   await new Promise((r) => setTimeout(r, 2500));
   const browser = await chromium.launch({ executablePath: EXE, headless: true });
   const page = await browser.newPage();
-  await page.goto(`http://localhost:${PORT}/`);
-  const ids = ["l1", "l2", "l3", "l4", "s1", "s2", "s3", "w1", "l5", "l6", "l7", "l8", "l9"];
-  await page.evaluate((ids) => {
-    localStorage.setItem(
-      "pinyin-learner:v1",
-      JSON.stringify({
-        version: 1,
-        completedLessons: Object.fromEntries(ids.map((id) => [id, { doneAt: Date.now(), errors: 0 }])),
-        totals: { charsCommitted: 0, firstPickCorrect: 0, pinyinKeystrokes: 0 },
-        lastVisit: new Date().toISOString(),
-      }),
-    );
-  }, ids);
-  await page.reload();
-  await new Promise((r) => setTimeout(r, 400));
-  await page.getByRole("button", { name: /自由練習/ }).first().click();
+  await page.goto(BASE);
+  await page.locator('.studio-header nav').getByRole('button', { name: '練習', exact: true }).click();
+  await page.locator('[data-practice="playground"]').click();
   await new Promise((r) => setTimeout(r, 3500));
 
   const failures = [];
@@ -86,6 +73,7 @@ async function main() {
     const syls = w.pinyin
       .split(" ")
       .map((s) => s.replace(/[1-5]/g, "").replace(/v/g, "ü").replace(/u:/g, "ü").toLowerCase());
+    await page.getByRole("textbox", { name: "拼音輸入" }).focus();
     // Apostrophes between syllables: ambiguous runs (mangu → mang+u) segment
     // greedily exactly like a real IME; the taught fix is the boundary mark.
     for (let si = 0; si < syls.length; si++) {
@@ -98,10 +86,10 @@ async function main() {
         await new Promise((r) => setTimeout(r, 12));
       }
     }
-    // word chip: click it directly (labels beyond 9 carry two digits)
+    // Word chip: choices beyond nine use a click label, not a number key.
     const chip = page
       .locator("[data-mode] button")
-      .filter({ hasText: new RegExp(`^${w.trad}\\d*$`) })
+      .filter({ hasText: new RegExp(`^${w.trad}\\s*(?:[1-9]|點選)?$`) })
       .first();
     const label = (await chip.innerText().catch(() => "")) || "";
     if (label) await chip.click();
@@ -130,7 +118,9 @@ async function main() {
     if (n % 50 === 0) console.log(`${n}/${sample.length} done, failures: ${failures.length}`);
   }
 
-  const out = join(ROOT, "docs", "phase4", "fuzz-report.json");
+  const outDir = process.env.CHECK_OUTPUT || join(ROOT, ".cache/checks/fuzz");
+  mkdirSync(outDir, { recursive: true });
+  const out = join(outDir, "fuzz-report.json");
   writeFileSync(
     out,
     JSON.stringify({ sampled: sample.length, verified: n, failures }, null, 2),
@@ -138,7 +128,7 @@ async function main() {
   console.log(`fuzz: ${n} words, ${failures.length} failures → ${out}`);
   if (failures.length) console.log(failures.join("\n"));
   await browser.close();
-  server.kill();
+  server?.kill();
   process.exit(failures.length > 0 ? 1 : 0);
 }
 

@@ -11,3 +11,31 @@ docs/9up/
 docs/phase1/RESEARCH.md
 docs/phase2/
 docs/phase4/
+
+# Local continuity record and its machine-specific instruction pointer
+docs/project-state/
+AGENTS.md
+
+# Private workspace material: never publish
+docs/
+reference/
+references/
+skills/
+.agents/
+.claude/
+.codex/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.*.md
+GOAL_*.md
+RESEARCH.md
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+coverage/
+test-results/
+playwright-report/

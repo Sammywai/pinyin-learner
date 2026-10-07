@@ -98,7 +98,7 @@ export function lookupByPinyin(dict: FullDictData, input: string): WordHit[] {
   const key = syls
     .map((s) => s.replace(/[1-5]/g, "").replace(/v/g, "ü").replace(/u:/g, "ü"))
     .join("");
-  const rows = dict.words[key] ?? [];
+  const rows = Object.prototype.hasOwnProperty.call(dict.words, key) ? dict.words[key] : [];
   return rows.slice(0, 30).map(([trad, pinyin, gloss]) => ({
     trad,
     pinyin,

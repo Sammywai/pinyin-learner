@@ -1,18 +1,29 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import type { CharBreakdown, FullDictData, WordHit } from "../../types";
 import { loadFullDict } from "../../engine/fullDict";
 import { lookupByPinyin, lookupWord } from "../../engine/fullLookup";
-import { speakSyllable } from "../../audio/speech";
+import { speakText } from "../../audio/speech";
+import { teachingParts } from "../../data/teachingParts";
+import { LetterTile } from "../PinyinBoard";
 
-interface Props {
-  onExit: () => void;
+function TeachingBreakdown({ base }: { base: string }) {
+  const parts = teachingParts(base);
+  return <>
+    <div className="family-tiles lookup-parts">{parts.map((part, i) => <LetterTile key={i} part={part} />)}</div>
+    <p className="lookup-code">{parts.every((p) => p.role === "final") && "沒有聲母 · "}鍵盤：<strong className="pinyin-mono">{base.replace(/ü/g, "v")}</strong></p>
+  </>;
+}
+
+function SpeakerIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" /></svg>;
 }
 
 /**
  * 查字典: type/paste any Traditional word → per-char pinyin + tone +
  * initial/final + gloss + audio; reverse lookup pinyin → words.
  */
-export default function LookupScreen({ onExit }: Props) {
+export default function LookupScreen() {
+  const fieldId = useId();
   const [dict, setDict] = useState<FullDictData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [wordInput, setWordInput] = useState("");
@@ -34,7 +45,7 @@ export default function LookupScreen({ onExit }: Props) {
     (word: string) => {
       if (!dict) return;
       const b = lookupWord(dict, word.trim());
-      setBreakdown(b);
+      setBreakdown(b ?? []);
     },
     [dict],
   );
@@ -48,111 +59,117 @@ export default function LookupScreen({ onExit }: Props) {
   );
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="mb-4 flex items-center justify-between">
-        <button onClick={onExit} className="text-sm text-slate-500 hover:text-slate-700">
-          ← 返回
-        </button>
-        <h2 className="text-xl font-bold">查字典</h2>
-      </div>
+    <main className="lookup-studio">
+      <h1>查字典</h1>
 
-      {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-red-700">字典載入失敗：{error}</p>}
-      {!dict && !error && <p className="mb-4 text-slate-500">正在載入字典（約 10 MB）…</p>}
+      {error && <p className="lookup-status lookup-error">字典載入失敗：{error}</p>}
+      {!dict && !error && <p className="lookup-status">正在載入字典（約 10 MB）…</p>}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <label className="mb-1 block text-sm font-medium text-slate-700">
-          查字詞（輸入或貼上繁體字）
+      <section className="lookup-section">
+        <label htmlFor={`${fieldId}-word`} className="lookup-label">
+          查字詞
         </label>
-        <div className="flex gap-2">
+        <p id={`${fieldId}-word-help`} className="lookup-help">輸入或貼上繁體字，看拼音與聲韻拆解。</p>
+        <form className="lookup-query" onSubmit={(e) => { e.preventDefault(); doLookup(wordInput); }}>
           <input
+            id={`${fieldId}-word`}
+            aria-describedby={`${fieldId}-word-help`}
+            disabled={!dict}
             value={wordInput}
             onChange={(e) => setWordInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && doLookup(wordInput)}
-            className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xl"
+            className="lookup-input"
             placeholder="例如：香港"
           />
           <button
-            onClick={() => doLookup(wordInput)}
-            className="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
+            type="submit"
+            disabled={!dict}
+            className="primary-button"
           >
             查
           </button>
-        </div>
+        </form>
 
         {breakdown === null && wordInput.trim() !== "" && (
-          <p className="mt-2 text-sm text-slate-400">按「查」或 Enter</p>
+          <p className="lookup-status">按「查」或 Enter</p>
         )}
         {breakdown && breakdown.length === 0 && (
-          <p className="mt-3 text-red-600">找不到「{wordInput}」</p>
+          <p className="lookup-status lookup-error">找不到「{wordInput}」</p>
         )}
         {breakdown && breakdown.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="lookup-breakdown">
             {breakdown.map((b, i) => (
-              <div key={i} className="rounded-lg border border-blue-200 bg-blue-50 p-3">
+              <div key={i} className="lookup-character">
                 <button
-                  onClick={() => speakSyllable(b.base, b.tones[0] ?? 5)}
-                  className="text-3xl hover:text-blue-600"
+                  onClick={() => speakText(b.char)}
+                  className="lookup-character-audio"
+                  aria-label={`播放${b.char}的普通話讀音`}
+                  title="聽讀音"
                 >
-                  {b.char}
+                  {b.char}<SpeakerIcon />
                 </button>
-                <div className="pinyin-mono text-lg text-blue-800">{b.display}</div>
-                <div className="mt-1 text-xs text-slate-600">
-                  聲母：{b.initial || "—"} · 韻母：{b.final}
-                </div>
-                <div className="text-xs text-slate-600">
+                <div className="pinyin-mono lookup-reading">{b.display}</div>
+                <TeachingBreakdown base={b.base} />
+                <div className="lookup-character-note">
                   聲調：{b.tones.join("/")}
-                  {b.gloss && <div className="mt-1 max-w-40">{b.gloss}</div>}
+                  {b.gloss && <div>{b.gloss}</div>}
                 </div>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </section>
 
-      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <label className="mb-1 block text-sm font-medium text-slate-700">
-          拼音搵字（打拼音搵詞語，例如 ni3 hao3 或 nihao）
+      <section className="lookup-section">
+        <label htmlFor={`${fieldId}-pinyin`} className="lookup-label">
+          拼音搵字
         </label>
-        <div className="flex gap-2">
+        <p id={`${fieldId}-pinyin-help`} className="lookup-help">可輸入 <code className="pinyin-mono">ni3 hao3</code> 或 <code className="pinyin-mono">nihao</code>，搵對應詞語。</p>
+        <form className="lookup-query" onSubmit={(e) => { e.preventDefault(); doReverse(pinyinInput); }}>
           <input
+            id={`${fieldId}-pinyin`}
+            aria-describedby={`${fieldId}-pinyin-help`}
+            disabled={!dict}
             value={pinyinInput}
             onChange={(e) => setPinyinInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && doReverse(pinyinInput)}
-            className="pinyin-mono min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-lg"
+            className="lookup-input pinyin-mono"
             placeholder="ni3 hao3"
           />
           <button
-            onClick={() => doReverse(pinyinInput)}
-            className="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
+            type="submit"
+            disabled={!dict}
+            className="primary-button"
           >
             搵
           </button>
-        </div>
+        </form>
         {hits.length > 0 && (
-          <div className="mt-3 max-h-72 space-y-2 overflow-y-auto">
-            {hits.map((h) => (
+          <div className="lookup-hits">
+            {hits.map((h, i) => (
               <div
-                key={h.trad + h.pinyin}
-                className="flex items-center justify-between rounded-lg border border-slate-200 p-2"
+                key={`${h.trad}${h.pinyin}:${i}`}
+                className="lookup-hit"
               >
-                <div>
-                  <span className="text-xl">{h.trad}</span>
-                  <span className="pinyin-mono ml-2 text-sm text-slate-500">{h.pinyin}</span>
-                  <div className="text-xs text-slate-600">{h.gloss}</div>
+                <div className="lookup-hit-copy">
+                  <span className="lookup-hit-word">{h.trad}</span>
+                  <span className="pinyin-mono lookup-hit-reading">{h.pinyin}</span>
+                  <div className="lookup-hit-gloss">{h.gloss}</div>
                 </div>
-                <div className="flex gap-1">
+                <div className="lookup-hit-actions">
                   <button
-                    onClick={() => speakSyllable(h.pinyin.replace(/[1-5 ]/g, ""))}
-                    className="rounded-full border border-slate-300 px-2 py-1 text-sm hover:bg-slate-50"
+                    onClick={() => speakText(h.trad)}
+                    className="lookup-audio"
+                    aria-label={`播放${h.trad}的普通話讀音`}
+                    title="聽讀音"
                   >
-                    🔊
+                    <SpeakerIcon />
                   </button>
                   <button
                     onClick={() => {
                       setWordInput(h.trad);
                       doLookup(h.trad);
                     }}
-                    className="rounded-full border border-blue-300 px-2 py-1 text-sm text-blue-700 hover:bg-blue-50"
+                    className="lookup-result-query"
+                    aria-label={`查${h.trad}的拼音拆解`}
                   >
                     查
                   </button>
@@ -161,7 +178,7 @@ export default function LookupScreen({ onExit }: Props) {
             ))}
           </div>
         )}
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

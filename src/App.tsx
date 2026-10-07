@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import type { LessonId } from "./types";
+import type { LessonId, LessonStage } from "./types";
 import { warmUpVoices } from "./audio/speech";
 import { LESSONS } from "./data/lessons";
-import { UI } from "./data/uiStrings";
 import { ProgressProvider, useProgress } from "./state/ProgressContext";
 import LessonMap from "./ui/LessonMap";
 import LessonView, { type LessonStats } from "./ui/LessonView";
@@ -11,11 +10,17 @@ import PlaygroundScreen from "./ui/screens/PlaygroundScreen";
 import DictationScreen from "./ui/screens/DictationScreen";
 import SpeedScreen from "./ui/screens/SpeedScreen";
 import MasteryScreen from "./ui/screens/MasteryScreen";
+import SoundLibraryScreen from "./ui/screens/SoundLibraryScreen";
+import PracticeScreen from "./ui/screens/PracticeScreen";
+import PracticeSessionScreen from "./ui/screens/PracticeSessionScreen";
 
 type Screen =
   | { kind: "map" }
   | { kind: "lesson"; id: LessonId }
   | { kind: "lookup" }
+  | { kind: "library" }
+  | { kind: "practice" }
+  | { kind: "practice-session"; chapterId: LessonStage; mode: "recall" | "dictation" }
   | { kind: "playground" }
   | { kind: "dictation" }
   | { kind: "speed" }
@@ -38,6 +43,7 @@ function AppInner() {
         chars: stats.chars,
         firstPickCorrect: stats.firstPick,
         keystrokes: stats.keystrokes,
+        assisted: stats.assisted,
       });
       setScreen({ kind: "map" });
     },
@@ -48,26 +54,18 @@ function AppInner() {
     screen.kind === "lesson" ? LESSONS.find((l) => l.id === screen.id) : undefined;
 
   return (
-    <div className="min-h-screen bg-slate-100">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-          <button
-            onClick={() => setScreen({ kind: "map" })}
-            className="text-xl font-bold text-blue-800"
-          >
-            {UI.appTitle}
+    <div className="studio-app min-h-screen">
+      <header className="studio-header">
+        <div className="header-inner">
+          <button onClick={() => setScreen({ kind: "map" })} className="studio-brand" aria-label="拼音打字學習主頁">
+            <span className="brand-name">拼音</span><span className="brand-description">打字練習</span>
           </button>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-slate-500 sm:inline">{UI.tagline}</span>
-            {screen.kind !== "lookup" && (
-              <button
-                onClick={() => setScreen({ kind: "lookup" })}
-                className="rounded-full border border-blue-300 px-3 py-1 text-sm text-blue-700 hover:bg-blue-50"
-              >
-                📖 {UI.lookup.title}
-              </button>
-            )}
-          </div>
+          <nav aria-label="主要導覽">
+            <button onClick={() => setScreen({ kind: "map" })} aria-current={screen.kind === "map" || screen.kind === "lesson" ? "page" : undefined}>課程</button>
+            <button onClick={() => setScreen({ kind: "library" })} aria-current={screen.kind === "library" ? "page" : undefined}>聲韻庫</button>
+            <button onClick={() => setScreen({ kind: "lookup" })} aria-current={screen.kind === "lookup" ? "page" : undefined}>字典</button>
+            <button onClick={() => setScreen({ kind: "practice" })} aria-current={["practice", "practice-session", "playground", "dictation", "speed", "mastery"].includes(screen.kind) ? "page" : undefined}>練習</button>
+          </nav>
         </div>
       </header>
       {screen.kind === "lesson" && lesson ? (
@@ -78,22 +76,24 @@ function AppInner() {
           onExit={() => setScreen({ kind: "map" })}
         />
       ) : screen.kind === "lookup" ? (
-        <LookupScreen onExit={() => setScreen({ kind: "map" })} />
+        <LookupScreen />
+      ) : screen.kind === "library" ? (
+        <SoundLibraryScreen />
+      ) : screen.kind === "practice" ? (
+        <PracticeScreen onOpen={(kind) => setScreen({ kind })} onStartChapter={(chapterId, mode) => setScreen({ kind: "practice-session", chapterId, mode })} />
+      ) : screen.kind === "practice-session" ? (
+        <PracticeSessionScreen key={`${screen.chapterId}-${screen.mode}`} chapterId={screen.chapterId} mode={screen.mode} onExit={() => setScreen({ kind: "practice" })} />
       ) : screen.kind === "playground" ? (
-        <PlaygroundScreen onExit={() => setScreen({ kind: "map" })} />
+        <PlaygroundScreen />
       ) : screen.kind === "dictation" ? (
-        <DictationScreen onExit={() => setScreen({ kind: "map" })} />
+        <DictationScreen onExit={() => setScreen({ kind: "practice" })} />
       ) : screen.kind === "speed" ? (
-        <SpeedScreen onExit={() => setScreen({ kind: "map" })} />
+        <SpeedScreen onExit={() => setScreen({ kind: "practice" })} />
       ) : screen.kind === "mastery" ? (
-        <MasteryScreen onExit={() => setScreen({ kind: "map" })} />
+        <MasteryScreen onExit={() => setScreen({ kind: "practice" })} />
       ) : (
         <LessonMap
           onStartLesson={(id) => setScreen({ kind: "lesson", id })}
-          onOpenPlayground={() => setScreen({ kind: "playground" })}
-          onOpenDictation={() => setScreen({ kind: "dictation" })}
-          onOpenSpeed={() => setScreen({ kind: "speed" })}
-          onOpenMastery={() => setScreen({ kind: "mastery" })}
         />
       )}
     </div>

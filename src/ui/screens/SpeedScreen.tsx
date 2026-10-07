@@ -4,6 +4,11 @@ import { OFFICE500 } from "../../data/generated/office500";
 import { loadFullDict } from "../../engine/fullDict";
 import TypingArea, { type Commit } from "../TypingArea";
 import CommitStrip, { type CommittedItem } from "../CommitStrip";
+import { evaluateMasteryCommit } from "../../state/masteryAttempt";
+import { remainingRoundSeconds } from "../../state/masteryTimer";
+import { syllableDisplay } from "../../data/tonemarks";
+import PracticeIcon from "../PracticeIcon";
+import PronunciationButton from "../PronunciationButton";
 
 interface Props {
   onExit: () => void;
@@ -25,6 +30,7 @@ export default function SpeedScreen({ onExit }: Props) {
   const [partial, setPartial] = useState("");
   const [attempted, setAttempted] = useState(false);
   const [flash, setFlash] = useState<"wrong" | null>(null);
+  const [feedback, setFeedback] = useState<{ kind: "wrong" | "correct" | "partial"; text: string } | null>(null);
   const [chars, setChars] = useState(0);
   const [firstPick, setFirstPick] = useState(0);
   const [wordsDone, setWordsDone] = useState(0);
@@ -32,6 +38,7 @@ export default function SpeedScreen({ onExit }: Props) {
   const [timeLeft, setTimeLeft] = useState(DURATION_S);
   const [finished, setFinished] = useState(false);
   const nextId = useRef(1);
+  const deadline = useRef(0);
   const target = OFFICE500[idx % OFFICE500.length];
 
   useEffect(() => {
@@ -46,18 +53,17 @@ export default function SpeedScreen({ onExit }: Props) {
 
   useEffect(() => {
     if (!running || finished) return;
-    const t = window.setInterval(() => {
-      setTimeLeft((s) => {
-        if (s <= 1) {
-          setFinished(true);
-          setRunning(false);
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
+    const update = () => setTimeLeft(remainingRoundSeconds(deadline.current, Date.now()));
+    const t = window.setInterval(update, 250);
+    update();
     return () => window.clearInterval(t);
   }, [running, finished]);
+
+  useEffect(() => {
+    if (!running || timeLeft > 0) return;
+    setFinished(true);
+    setRunning(false);
+  }, [running, timeLeft]);
 
   useEffect(() => {
     if (!flash) return;
@@ -95,13 +101,20 @@ export default function SpeedScreen({ onExit }: Props) {
 
   const onCommit = useCallback(
     (commit: Commit) => {
-      if (!running || finished) return;
-      const typed = commit.kind === "word" ? commit.word.word.trad : commit.kind === "char" ? commit.char : "";
-      const now = partial + typed;
-      if (now === target.trad) {
-        setChars((c) => c + target.trad.length);
+      if (!running || finished || remainingRoundSeconds(deadline.current, Date.now()) <= 0) return;
+      const text = commit.kind === "word" ? commit.word.word.trad : commit.kind === "char" ? commit.char : commit.text;
+      const typed = text + (commit.kind === "text" ? "" : commit.punct ?? "");
+      const pick = evaluateMasteryCommit(target.trad, { partial, attempted }, commit);
+      if (pick.status === "ignored") {
+        setFeedback({ kind: "partial", text: "請輸入拼音，再用 Space／Enter 或候選字數字鍵揀選目標詞語。這題不需要標點。" });
+        return;
+      }
+      setPartial(pick.partial);
+      setAttempted(pick.attempted);
+      if (pick.status === "complete") {
+        setChars((c) => c + [...target.trad].length);
         setWordsDone((w) => w + 1);
-        if (!attempted) setFirstPick((f) => f + 1);
+        if (pick.firstTry) setFirstPick((f) => f + 1);
         setItems((xs) => [
           ...xs,
           {
@@ -115,14 +128,12 @@ export default function SpeedScreen({ onExit }: Props) {
             })),
           },
         ]);
-        setPartial("");
-        setAttempted(false);
+        setFeedback({ kind: "correct", text: `「${target.trad}」輸入正確。繼續下一個詞。` });
         setIdx((i) => i + 1);
-      } else if (target.trad.startsWith(now)) {
-        setPartial(now);
-        setAttempted(true);
+      } else if (pick.status === "partial") {
+        setFeedback({ kind: "partial", text: `已輸入「${pick.partial}」，接著輸入「${target.trad.slice(pick.partial.length)}」。` });
       } else {
-        setAttempted(true);
+        setFeedback({ kind: "wrong", text: `揀了「${typed}」。目標是「${target.trad}」；重新輸入拼音，再揀選目標字。` });
         setFlash("wrong");
       }
     },
@@ -133,11 +144,16 @@ export default function SpeedScreen({ onExit }: Props) {
   const accuracy = wordsDone > 0 ? Math.round((firstPick / wordsDone) * 100) : 0;
 
   const start = () => {
+    if (!dict) return;
     setRunning(true);
     setFinished(false);
     setTimeLeft(DURATION_S);
+    deadline.current = Date.now() + DURATION_S * 1000;
     setIdx(0);
     setPartial("");
+    setAttempted(false);
+    setFlash(null);
+    setFeedback(null);
     setChars(0);
     setFirstPick(0);
     setWordsDone(0);
@@ -145,85 +161,92 @@ export default function SpeedScreen({ onExit }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="mb-4 flex items-center justify-between">
-        <button onClick={onExit} className="text-sm text-slate-500 hover:text-slate-700">
-          ← 返回
-        </button>
-        <h2 className="text-xl font-bold">速度模式</h2>
-      </div>
+    <main className="practice-session">
+      <header className="practice-session-header">
+        <h1><PracticeIcon kind="timer" />速度模式</h1>
+        <p>60 秒實際輸入。先打準，再練快。</p>
+      </header>
 
-      {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-red-700">字典載入失敗：{error}</p>}
+      {error && <p role="alert" className="practice-status" data-kind="wrong">字典載入失敗：{error}</p>}
 
       {finished ? (
-        <div className="rounded-xl border border-blue-300 bg-blue-50 p-8 text-center">
-          <h2 className="mb-2 text-2xl font-bold text-blue-800">時間到！</h2>
-          <p className="mb-1 text-lg">
-            速度：<span className="font-bold">{cpm} 字/分鐘</span>
-          </p>
-          <p className="mb-1 text-lg">
-            一揀即中：<span className="font-bold">{accuracy}%</span>（{wordsDone} 詞）
-          </p>
-          <p className={"mb-4 text-lg font-bold " + (cpm >= TARGET_CPM && accuracy >= 90 ? "text-emerald-700" : "text-blue-800")}>
+        <section className="practice-result">
+          <div className="practice-round-meta"><span>辦公室詞語</span><span>60 秒結束</span></div>
+          <h2>這 60 秒，打出了 {chars} 字。</h2>
+          <div className="practice-score-grid">
+            <div><strong>{cpm}</strong><span>字／分鐘</span></div>
+            <div><strong>{accuracy}%</strong><span>完成詞語一揀即中</span></div>
+            <div><strong>{wordsDone}</strong><span>正確完成的詞</span></div>
+          </div>
+          <p className="practice-status" data-kind={cpm >= TARGET_CPM && accuracy >= 90 ? "correct" : "partial"}>
             {cpm >= TARGET_CPM && accuracy >= 90
-              ? `達成目標！目標是 ${TARGET_CPM} 字/分鐘、90% 一揀即中`
-              : `目標：${TARGET_CPM} 字/分鐘、90% 一揀即中，繼續練習！`}
+              ? `這輪達到參考目標：${TARGET_CPM} 字／分鐘、90% 一揀即中。`
+              : `參考目標：${TARGET_CPM} 字／分鐘、90% 一揀即中。先回章節把不熟的拼音練準。`}
           </p>
-          <div className="flex justify-center gap-3">
+          <p className="practice-rule">正確逐字完成和整詞輸入都計分；選錯後修正的詞不算一揀即中。</p>
+          <div className="practice-actions">
             <button
               onClick={start}
-              className="rounded-lg bg-blue-600 px-6 py-3 text-lg text-white hover:bg-blue-700"
+              className="primary-button"
             >
               再來一次
             </button>
             <button
               onClick={onExit}
-              className="rounded-lg border border-blue-400 px-6 py-3 text-lg text-blue-700 hover:bg-blue-100"
+              className="secondary-button"
             >
-              完成
+              回到練習
             </button>
           </div>
-        </div>
+        </section>
       ) : running && dict ? (
         <>
-          <div className="mb-4 flex items-center justify-between">
-            <div className="text-3xl font-bold tabular-nums text-blue-800">
-              ⏱ {timeLeft}
-            </div>
-            <div className="text-lg">
+          <div className="practice-round-meta">
+            <span>辦公室詞語</span>
+            <strong aria-label={`剩餘 ${timeLeft} 秒`}>{timeLeft} 秒</strong>
+            <div className="practice-stats-inline">
               <span className="font-bold">{wordsDone}</span> 詞 · <span className="font-bold">{chars}</span> 字
             </div>
           </div>
-          <div className="mb-4 rounded-xl border border-slate-200 bg-white p-5 text-center shadow-sm">
-            <p className="text-3xl font-bold">{target.trad}</p>
-            <p className="mt-1 text-sm text-slate-500">{target.gloss}</p>
+          <section className="practice-task-card">
+            <div className="practice-round-meta">
+              <span className="practice-rule">請輸入這個詞</span>
+              <PronunciationButton key={target.id} text={target.trad} reading={target.syllables.map((base, i) => syllableDisplay(base, target.tones[i])).join(" ")} />
+            </div>
+            <p className="practice-target">{target.trad}</p>
             {partial && (
-              <p className="mt-2 text-xl text-slate-600">
-                已輸入：{partial}
-                <span className="ml-2 text-slate-400">（共 {target.trad.length} 字）</span>
+              <p className="practice-rule">
+                已輸入「{partial}」 · 還需輸入「{target.trad.slice(partial.length)}」
               </p>
             )}
-          </div>
-          <TypingArea enabled dict={dict} allowPhrase onCommit={onCommit} flash={flash} />
+            {partial && <button className="secondary-button" type="button" onClick={() => { setPartial(""); setFeedback({ kind: "partial", text: "已清除完成的部分，重新輸入整個詞。" }); }}>重新輸入這個詞</button>}
+            <p className="practice-rule">打拼音 → 揀選中文字。揀對整個詞才會換下一題。</p>
+            {feedback && <p role="status" className="practice-status" data-kind={feedback.kind}>{feedback.text}</p>}
+          </section>
+          <TypingArea enabled={timeLeft > 0} showKeyboard dict={dict} allowPhrase onCommit={onCommit} flash={flash} />
           <CommitStrip items={items} />
         </>
-      ) : dict ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <p className="mb-4 text-lg">
-            60 秒內盡量多打辦公室詞語。
-            <br />
-            目標：{TARGET_CPM} 字/分鐘，九成詞語一揀即中。
-          </p>
+      ) : (
+        <section className="practice-task-card">
+          <div className="practice-round-meta"><span>辦公室詞語</span><span>{DURATION_S} 秒</span></div>
+          <h2>看詞語，輸入拼音，揀選中文字。</h2>
+          <p className="practice-rule">按 Space／Enter 或候選字數字鍵揀字。可以整詞輸入，也可以逐字完成；未選中文字不會計分。</p>
+          <div className="practice-score-grid">
+            <div><strong>{DURATION_S}</strong><span>秒實際打字</span></div>
+            <div><strong>{TARGET_CPM}</strong><span>字／分鐘參考目標</span></div>
+            <div><strong>90%</strong><span>完成詞語一揀即中</span></div>
+          </div>
+          <div className="practice-actions">
           <button
             onClick={start}
-            className="rounded-lg bg-blue-600 px-8 py-3 text-xl text-white hover:bg-blue-700"
+            disabled={!dict}
+            className="primary-button"
           >
-            開始
+            {dict ? "開始 60 秒練習" : "正在載入字典…"}
           </button>
-        </div>
-      ) : (
-        <p className="text-slate-500">正在載入字典（約 10 MB）…</p>
+          </div>
+        </section>
       )}
-    </div>
+    </main>
   );
 }

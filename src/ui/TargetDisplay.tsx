@@ -13,7 +13,7 @@ export default function TargetDisplay({ slots }: { slots: Slot[] }) {
         <div
           key={i}
           className={
-            "flex h-14 w-14 items-center justify-center rounded-lg border-2 text-2xl " +
+            "target-slot flex h-14 w-14 items-center justify-center rounded-lg border-2 text-2xl " +
             (slot.status === "done"
               ? "anim-pop border-green-500 bg-green-50 text-green-800"
               : slot.status === "wrong"

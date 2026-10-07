@@ -95,26 +95,54 @@ export interface WordHit {
 
 // ---- Lessons ----
 
-export type LessonId =
-  | "l1"
-  | "l2"
-  | "l3"
-  | "l4"
-  | "s1" // 拼寫規則：y/w 與 ü
-  | "s2" // 縮寫韻母與聲調符號
-  | "s3" // 音節家族與隔音符號
-  | "w1" // 詞語形成
-  | "l5" // 同音字
-  | "l6" // 翻頁揀字
-  | "l7" // 聲調
-  | "l8" // 辦公室詞語
-  | "l9"; // 句子與標點
+export const LESSON_IDS = [
+  "intro", "parts", "blend", "hello", "vowels",
+  "bpmf", "dtnl", "gkh", "jqx", "zcs", "retroflex",
+  "diphthongs", "front-nasal", "back-nasal", "medials",
+  "zero", "yw", "umlaut", "short", "boundaries",
+  "phrases", "homophones", "paging", "tones",
+  "office", "sentences", "review",
+] as const;
+export type LessonId = typeof LESSON_IDS[number];
 
-export type LessonStep =
+export type LessonStage = "start" | "letters" | "finals" | "spelling" | "words" | "practice";
+export type LessonPhase = "goal" | "demo" | "guided" | "recall" | "recap";
+export type ConceptId = string;
+export interface PinyinPart {
+  text: string;
+  role: "initial" | "final" | "medial" | "spelling";
+}
+/** Authored teaching parts may differ from the engine's written syllable split. */
+export interface PinyinExample {
+  char: string;
+  syllables: string[];
+  reading: string;
+  code: string;
+  parts: PinyinPart[];
+  note?: string;
+  rule?: ConceptId;
+}
+
+interface StepMeta {
+  id: string;
+  phase: LessonPhase;
+  teaches: ConceptId[];
+}
+
+export type LessonStep = StepMeta & (
   | { kind: "reading"; title: string; body: string[] }
-  | { kind: "exercise"; def: ExerciseDef };
+  | { kind: "visual"; title: string; body: string[]; tiles?: PinyinPart[]; examples: PinyinExample[]; flow?: boolean }
+  | { kind: "exercise"; def: ExerciseDef }
+);
 
-export type ExerciseDef =
+export interface ExerciseMeta {
+  support: "guided" | "independent";
+  requires: ConceptId[];
+  hint: string;
+  explanation: string;
+}
+
+export type ExerciseDef = ExerciseMeta & (
   | {
       kind: "keypress";
       intro: string;
@@ -130,6 +158,12 @@ export type ExerciseDef =
       audioTone?: number; // tone of audioKey
     }
   | {
+      kind: "assemble-syllable";
+      example: PinyinExample;
+      options: string[];
+      missing: number;
+    }
+  | {
       kind: "type-chars";
       intro?: string;
       /** Items to type. syllable = toneless pinyin target; char = char to pick. */
@@ -138,12 +172,15 @@ export type ExerciseDef =
         char: string;
         gloss?: string; // shown in the target slot (homophone lessons)
         tone?: number; // display tone on the target slot (tone lesson)
+        reading?: string;
+        word?: string;
         forcePage2?: boolean; // demote this char to page 2 (paging lesson)
       }[];
       markCorrectChar: boolean; // highlight correct candidate (mechanics-only mode)
       allowPhrase?: boolean; // prepend phrase candidate when whole buffer matches
     }
-  | { kind: "sentence"; parts: SentencePart[] };
+  | { kind: "sentence"; parts: SentencePart[] }
+);
 
 export type SentencePart =
   | { kind: "word"; wordId: string }
@@ -155,14 +192,28 @@ export interface Lesson {
   title: string;
   objective: string;
   minutes: number;
+  stage: LessonStage;
+  memory: string[];
   steps: LessonStep[];
 }
 
 // ---- Progress ----
 
+export interface LearningStats {
+  errors: number;
+  chars: number;
+  firstPick: number;
+  keystrokes: number;
+  assisted: boolean;
+}
+
 export interface Progress {
-  version: 1;
-  completedLessons: Partial<Record<LessonId, { doneAt: number; errors: number }>>;
+  version: 2;
+  curriculumVersion: 2;
+  completedLessons: Partial<Record<LessonId, { doneAt: number; errors: number; independent: boolean }>>;
+  resumeLessons: Partial<Record<LessonId, { stepId: string; stats: LearningStats }>>;
+  lastLesson?: LessonId;
+  legacyCompletedLessons: Record<string, { doneAt: number; errors: number }>;
   totals: {
     charsCommitted: number;
     firstPickCorrect: number;

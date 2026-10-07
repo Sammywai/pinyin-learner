@@ -19,7 +19,7 @@ export function loadFullDict(): Promise<FullDictData> {
   if (cached) return cached;
   cached = (overrideLoader
     ? overrideLoader()
-    : fetch("/fullDict.json").then(async (res) => {
+    : fetch(`${import.meta.env.BASE_URL}fullDict.json`).then(async (res) => {
         if (!res.ok) throw new Error(`fullDict.json HTTP ${res.status}`);
         return (await res.json()) as FullDictData;
       })

@@ -104,6 +104,16 @@ describe("lookup", () => {
     expect(r.groups[1].words).toHaveLength(0);
   });
 
+  it("uses the complete spelling when greedy segmentation leaves a valid word pending", () => {
+    const office = buildDict({}, [{ id: "office", trad: "辦公室", syllables: ["ban", "gong", "shi"], tones: [4, 1, 4], gloss: "office" }]);
+    expect(lookup("bangongshi", office, { allowPhrase: true }).groups[0].words[0].word.trad).toBe("辦公室");
+    expect(commitTop("bangongshi", office, { allowPhrase: true })).toEqual({ kind: "word", wordId: "office", trad: "辦公室" });
+  });
+
+  it("does not offer a prefix word when extra letters remain", () => {
+    expect(lookup("nihaoz", dict, { allowPhrase: true }).groups[0].words).toEqual([]);
+  });
+
   it("pages candidates", () => {
     const r = lookup("shi", dict, { pageSize: 4, page: 1 });
     expect(r.groups[0].candidates.map((c) => c.char)).toEqual(["士", "史", "師", "十"]);

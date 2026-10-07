@@ -68,6 +68,11 @@ describe("lookupWord", () => {
 });
 
 describe("lookupByPinyin", () => {
+  it("treats inherited object keys as unknown input without crashing", () => {
+    for (const input of ["constructor", "__proto__", "hasownproperty", "tostring"]) {
+      expect(lookupByPinyin(dict, input)).toEqual([]);
+    }
+  });
   it("finds words from numbered pinyin", () => {
     const hits = lookupByPinyin(dict, "ni3 hao3");
     expect(hits.some((h) => h.trad === "你好")).toBe(true);

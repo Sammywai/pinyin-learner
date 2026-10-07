@@ -1,5 +1,5 @@
 import { syllableDisplay } from "../data/tonemarks";
-import { speakSyllable } from "../audio/speech";
+import { speakText } from "../audio/speech";
 
 export interface CommittedChar {
   char: string;
@@ -22,13 +22,13 @@ export interface CommittedItem {
 export default function CommitStrip({ items }: { items: CommittedItem[] }) {
   if (items.length === 0) return null;
   return (
-    <div className="mt-4 flex flex-wrap gap-3">
+    <div className="commit-strip" aria-label="已輸入的文字" aria-live="polite">
       {items.map((item) => (
         <div
           key={item.id}
           data-chars={item.chars.map((c) => c.char).join("")}
           className={
-            "rounded-lg border p-2 " +
+            "commit-item rounded-lg border p-2 " +
             (item.correct === undefined
               ? "border-slate-200 bg-white"
               : item.correct
@@ -40,7 +40,7 @@ export default function CommitStrip({ items }: { items: CommittedItem[] }) {
             {item.chars.map((c, i) => (
               <div key={i} className="flex flex-col items-center">
                 <button
-                  onClick={() => speakSyllable(c.base, c.tone)}
+                  onClick={() => speakText(c.char)}
                   title={`${c.base} — ${c.gloss}`}
                   className="text-2xl leading-tight hover:text-blue-600"
                 >

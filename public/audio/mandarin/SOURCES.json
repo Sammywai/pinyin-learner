@@ -1,0 +1,654 @@
+{
+  "source": "https://github.com/cjhoward/cedict-tts",
+  "revision": "0155512096a645dd0cfbd88f8d135648c7beb286",
+  "creator": "Christopher J. Howard",
+  "license": "CC0-1.0",
+  "licenseSource": "https://github.com/cjhoward/cedict-tts/blob/0155512096a645dd0cfbd88f8d135648c7beb286/README.md#licenses",
+  "format": "Unmodified female-voice MP3 files, synthesized with Baidu Speech by upstream author; no live service calls.",
+  "files": [
+    {
+      "key": "ni3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ni3.mp3",
+      "bytes": 1656,
+      "sha256": "f4928e679fc68fe69eb70f203a7f46b738a6a2a37bb151fa4ee5db0a0abb0043",
+      "duration": 0.828
+    },
+    {
+      "key": "ma1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ma1.mp3",
+      "bytes": 1656,
+      "sha256": "e8b597d193ae6316c207d80773329c66f2de91fdd8afafa4022581f40c45c623",
+      "duration": 0.828
+    },
+    {
+      "key": "ba1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ba1.mp3",
+      "bytes": 1656,
+      "sha256": "542108176854de318edbbcbed3b5be5fc0cf00dad87d375ab172a1e4a38a9d4b",
+      "duration": 0.828
+    },
+    {
+      "key": "hao3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/hao3.mp3",
+      "bytes": 1728,
+      "sha256": "f0b96a3687ccde1b7702851e26e9ac53f147b268e27a0858cfe52bb8528214fe",
+      "duration": 0.864
+    },
+    {
+      "key": "ni3hao3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ni3hao3.mp3",
+      "bytes": 2088,
+      "sha256": "0710addd1e649999ec55aca70ab943aea8aa4509a113ab18edeb4ba2ff043771",
+      "duration": 1.044
+    },
+    {
+      "key": "a1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/a1.mp3",
+      "bytes": 1584,
+      "sha256": "bfd5312a027226f5fd564b614c7e358935cdcb0be6734aa0e1ce5fb36ae2e420",
+      "duration": 0.792
+    },
+    {
+      "key": "o1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/o1.mp3",
+      "bytes": 1584,
+      "sha256": "1bf59b79e48f36a536a3793062d01b16205dd4f866f6fa2057e8dfd025c3fdf6",
+      "duration": 0.792
+    },
+    {
+      "key": "e4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/e4.mp3",
+      "bytes": 1728,
+      "sha256": "f17798b7ed796390a1dd224b17b6ceecbc30b4d8c3438028ef1adf1b1ce5e1a7",
+      "duration": 0.864
+    },
+    {
+      "key": "bo1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/bo1.mp3",
+      "bytes": 1728,
+      "sha256": "a73dc11f1422b2dc7b8330f1fb5662c75a9a109d8853a1409f896a59ab014a8e",
+      "duration": 0.864
+    },
+    {
+      "key": "po1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/po1.mp3",
+      "bytes": 1800,
+      "sha256": "042282b6916a6bcb4f140bcae31cbd14e5915add325c1bd306062e2482e77935",
+      "duration": 0.9
+    },
+    {
+      "key": "mo1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/mo1.mp3",
+      "bytes": 1800,
+      "sha256": "58711d16992af407d97201b7f4e06d7a59d88d6847548adf1e8488149f441257",
+      "duration": 0.9
+    },
+    {
+      "key": "fa1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/fa1.mp3",
+      "bytes": 1728,
+      "sha256": "e2c0d54e7ceb7db8874e04b8b0e8c0451ecad345a5b23877a10b83d779688d55",
+      "duration": 0.864
+    },
+    {
+      "key": "da4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/da4.mp3",
+      "bytes": 1656,
+      "sha256": "8d534225f2f5ab8d9a6c31a69ce4919dbed1826ae7f9977dc4fad41f8232f38d",
+      "duration": 0.828
+    },
+    {
+      "key": "ta1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ta1.mp3",
+      "bytes": 1800,
+      "sha256": "e9ec3ac147c3f31ef4c442660182b78591b304350e59b935b135328e2a626328",
+      "duration": 0.9
+    },
+    {
+      "key": "na2",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/na2.mp3",
+      "bytes": 1800,
+      "sha256": "770d51cc2a00d5a87ebfca32282b0155c5182de28b97e7398106eb389624ac12",
+      "duration": 0.9
+    },
+    {
+      "key": "la1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/la1.mp3",
+      "bytes": 1512,
+      "sha256": "c0c58fc426b2fdace9bdff59996ae4c001c7eb4d5bcae6107032c090b2adcc03",
+      "duration": 0.756
+    },
+    {
+      "key": "ge1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ge1.mp3",
+      "bytes": 1728,
+      "sha256": "55eb4c33cdcbeba79b7bd79e9010175ed7860905959ce65fc3bdb6c00acc78fa",
+      "duration": 0.864
+    },
+    {
+      "key": "ke4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ke4.mp3",
+      "bytes": 1728,
+      "sha256": "a803f96b81b02abe371f4407ede2d62e71302b69cc7a5cd586e0ec28f5911939",
+      "duration": 0.864
+    },
+    {
+      "key": "he2",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/he2.mp3",
+      "bytes": 1800,
+      "sha256": "3edd0670bfedd200bfa130ac04c244423f127c8a42f088cfe04b946aa5858f27",
+      "duration": 0.9
+    },
+    {
+      "key": "ji1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ji1.mp3",
+      "bytes": 1728,
+      "sha256": "50f754fdd556da94e15e4c0bc600c056d470b1bcf71b1a1e99f9b04659f7ecb6",
+      "duration": 0.864
+    },
+    {
+      "key": "qi1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/qi1.mp3",
+      "bytes": 1800,
+      "sha256": "92cd05bc0b34a32733e93394bd06e55732e5d1d466f373083bc9cf200356ea15",
+      "duration": 0.9
+    },
+    {
+      "key": "xi1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/xi1.mp3",
+      "bytes": 1800,
+      "sha256": "95b13540e8f943506d41e015959df291f7976ecbf537ca0fa89c2a3876e4bba2",
+      "duration": 0.9
+    },
+    {
+      "key": "zi4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/zi4.mp3",
+      "bytes": 1728,
+      "sha256": "7fcdaf26c1cae77eae09c1733b1f4d5c9fbea78d8580faae58c6f14a8fcb3e3c",
+      "duration": 0.864
+    },
+    {
+      "key": "ci4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ci4.mp3",
+      "bytes": 1800,
+      "sha256": "9636c3d58b17ec519f76f0f89ab859fb178089a173a83156381507aab06a4e28",
+      "duration": 0.9
+    },
+    {
+      "key": "si4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/si4.mp3",
+      "bytes": 1872,
+      "sha256": "3aa5e737fc84a85204c97afbab2d5f02b5d26a484d41163ac50249c2995d713a",
+      "duration": 0.936
+    },
+    {
+      "key": "zhi3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/zhi3.mp3",
+      "bytes": 1728,
+      "sha256": "f4c8de62e1f6a23d0f4a7297f9ec1f881cff62294d07f41d449df5b1213e9816",
+      "duration": 0.864
+    },
+    {
+      "key": "chi1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/chi1.mp3",
+      "bytes": 1800,
+      "sha256": "1cae94e44431e081cdbc2073d45863be8ab8cb1d26594e63f5845818a77c7f64",
+      "duration": 0.9
+    },
+    {
+      "key": "shi4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/shi4.mp3",
+      "bytes": 1800,
+      "sha256": "4f19688101f8fc94acd947f3b248e65a0bd7a35a683282d963fb86fad98e74e5",
+      "duration": 0.9
+    },
+    {
+      "key": "ri4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ri4.mp3",
+      "bytes": 1656,
+      "sha256": "b9f75d520c9ce9aa6930665829ef0fa94bf5763e819667755f2cba078b941122",
+      "duration": 0.828
+    },
+    {
+      "key": "bei1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/bei1.mp3",
+      "bytes": 1656,
+      "sha256": "8c70adfdf1be0b65c27352384e526e9c289773baab31fff272145fd4809acc32",
+      "duration": 0.828
+    },
+    {
+      "key": "shou3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/shou3.mp3",
+      "bytes": 1800,
+      "sha256": "a3ed4fbd4b7e38fa1fcbaf6800b6859b637719f221711ed9ad87b88f82fe2a91",
+      "duration": 0.9
+    },
+    {
+      "key": "xie4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/xie4.mp3",
+      "bytes": 1728,
+      "sha256": "2a9e6d725c1f25f91b4db34426fddbb18ec0fa6188b36e88a70721fc5cc67eb1",
+      "duration": 0.864
+    },
+    {
+      "key": "er4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/er4.mp3",
+      "bytes": 1656,
+      "sha256": "d8f1678085f9a0e73871b431d97980f46f350d1dae8c4cf24b7be6382ec2aaff",
+      "duration": 0.828
+    },
+    {
+      "key": "an1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/an1.mp3",
+      "bytes": 1584,
+      "sha256": "397970a5891490453b5269de177a59a15322a65fbb714bb932d3125b2bf17eed",
+      "duration": 0.792
+    },
+    {
+      "key": "ben3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ben3.mp3",
+      "bytes": 1584,
+      "sha256": "ac0e350dfb4e0710b841d35aa1eb13a347a175d931bcdf5dd8dff710b8e31681",
+      "duration": 0.792
+    },
+    {
+      "key": "pin1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/pin1.mp3",
+      "bytes": 1656,
+      "sha256": "385215eaf6dbe88a17464f35e376f84c9160168696488b2ca1cdaf47b8dd33bb",
+      "duration": 0.828
+    },
+    {
+      "key": "bang1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/bang1.mp3",
+      "bytes": 1728,
+      "sha256": "2e182d009c222d7d99da92419ff3e8a1b06ecb62d9ada7dd714016688b9621fa",
+      "duration": 0.864
+    },
+    {
+      "key": "feng1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/feng1.mp3",
+      "bytes": 1800,
+      "sha256": "7152ed33fb82feb8ab7306ac4de631bb9681550b9fc04703520a63a989a32a72",
+      "duration": 0.9
+    },
+    {
+      "key": "ping2",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ping2.mp3",
+      "bytes": 1872,
+      "sha256": "f826d67c80c8431c59b414c10decb4ce26d6c6640984ed808b5b5d6eb6b5b627",
+      "duration": 0.936
+    },
+    {
+      "key": "gong1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/gong1.mp3",
+      "bytes": 1728,
+      "sha256": "5eb3f176d3bacd052bb9214290fec19bf02ff00c99ce8aa5914f17f139f8df98",
+      "duration": 0.864
+    },
+    {
+      "key": "gua1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/gua1.mp3",
+      "bytes": 1728,
+      "sha256": "c25481b5a01e635d6f6e451e9e549900aec1bd8930794a8b6675203d46f8426a",
+      "duration": 0.864
+    },
+    {
+      "key": "dian4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/dian4.mp3",
+      "bytes": 1656,
+      "sha256": "64e05b4fa85199ab56291316e0a27086afe9a4dfb48ebd8066c86051feee6656",
+      "duration": 0.828
+    },
+    {
+      "key": "jian4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/jian4.mp3",
+      "bytes": 1656,
+      "sha256": "c05f457c2388916b445ae2f2699e280e42c6501aa7a00e15706cc2d78300fb7f",
+      "duration": 0.828
+    },
+    {
+      "key": "piao4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/piao4.mp3",
+      "bytes": 1800,
+      "sha256": "f5e2d0395cb1475051b549ab3f2d23c1bb5cf932803221ec37fbb374f05acb12",
+      "duration": 0.9
+    },
+    {
+      "key": "ai4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ai4.mp3",
+      "bytes": 1584,
+      "sha256": "9d4d81326931dc9799bbe7c2fdc0cd3af950da6179229cd70c9fc05c578df772",
+      "duration": 0.792
+    },
+    {
+      "key": "yi1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/yi1.mp3",
+      "bytes": 1656,
+      "sha256": "8cf53c67ca836e7ba8607c5a73b8418bd56748f4ce6c7690ebe6c1836bdfd1a3",
+      "duration": 0.828
+    },
+    {
+      "key": "wo3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/wo3.mp3",
+      "bytes": 1584,
+      "sha256": "9c343ba4be27d72c35fc78a5de17a0688760aa2a79e24da7b299e9c8d66d75c6",
+      "duration": 0.792
+    },
+    {
+      "key": "wen2",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/wen2.mp3",
+      "bytes": 1656,
+      "sha256": "cbea87bc0e011f50cdbeccff4af2d40f3172f1ee8185ad5d28e76540a5a615b9",
+      "duration": 0.828
+    },
+    {
+      "key": "nv3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/nv3.mp3",
+      "bytes": 1728,
+      "sha256": "cb11e7025adb8a672940cdb6af658d46df8c037e44ffa2e6993a22a9de325a44",
+      "duration": 0.864
+    },
+    {
+      "key": "lv4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/lv4.mp3",
+      "bytes": 1656,
+      "sha256": "7f12cb9d74767670b1d67405cf512d55ff0619c9b5fbba666292c89e846cc91f",
+      "duration": 0.828
+    },
+    {
+      "key": "ju1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ju1.mp3",
+      "bytes": 1656,
+      "sha256": "1867f816fcda1ace47fa0550b0cabb689ce1f884e87bf6179b852a78150ff73f",
+      "duration": 0.828
+    },
+    {
+      "key": "qu4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/qu4.mp3",
+      "bytes": 1656,
+      "sha256": "8fe1be58a015071d346ad1da95a0e4588dd1e7fc6a7e212200cd6e87652b5054",
+      "duration": 0.828
+    },
+    {
+      "key": "xu1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/xu1.mp3",
+      "bytes": 1800,
+      "sha256": "587882f706c9839f565e7b66075e6793af6167cd5ad8b825ef4d2d205cf576cc",
+      "duration": 0.9
+    },
+    {
+      "key": "yu3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/yu3.mp3",
+      "bytes": 1584,
+      "sha256": "0c35c31deabfe353e525dd546a725027cbd33b557eb1c5c8d7bcde28ceb916bf",
+      "duration": 0.792
+    },
+    {
+      "key": "yue4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/yue4.mp3",
+      "bytes": 1584,
+      "sha256": "5fee7ac26e0bb8e65f3008a62114e86a97573f567e28858562b1e78a2de9251d",
+      "duration": 0.792
+    },
+    {
+      "key": "yuan3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/yuan3.mp3",
+      "bytes": 1584,
+      "sha256": "0f50f2b79a61325abfcfbac8bd3dce5593400fa8c6dbf4052290ba53ee6375c2",
+      "duration": 0.792
+    },
+    {
+      "key": "yun2",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/yun2.mp3",
+      "bytes": 1728,
+      "sha256": "4bd584fb9cdddd98744383bef6ffa57df4c9f0dad21c28e8affb29069f7371fc",
+      "duration": 0.864
+    },
+    {
+      "key": "liu4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/liu4.mp3",
+      "bytes": 1656,
+      "sha256": "3a991e6ac4e4259b9f9c08bd5d743fd4c830674e4d4e4c34d90113a16373b7f4",
+      "duration": 0.828
+    },
+    {
+      "key": "shui3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/shui3.mp3",
+      "bytes": 1800,
+      "sha256": "49b41e508a2d203602da5da5db2c0aef55b8966960a51b88d8e84266b3c799fd",
+      "duration": 0.9
+    },
+    {
+      "key": "chun1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/chun1.mp3",
+      "bytes": 1800,
+      "sha256": "6a6ab9061d86da5b742f28c61e0b9addc7aef6f41b4c8e3f190ee63ca1323749",
+      "duration": 0.9
+    },
+    {
+      "key": "xian1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/xian1.mp3",
+      "bytes": 1800,
+      "sha256": "da6c4b34b260fd2016889985d103c0c8ec193fcc0785b3531aaf8231068359a6",
+      "duration": 0.9
+    },
+    {
+      "key": "xi1an1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/xi1an1.mp3",
+      "bytes": 2160,
+      "sha256": "1d61fc69a1131cd88e04053768affadf00b0a4c2ca29ff4b7baf3048965e5b25",
+      "duration": 1.08
+    },
+    {
+      "key": "xie4xie5",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/xie4xie5.mp3",
+      "bytes": 2160,
+      "sha256": "b86e2b73e4d0c5ede86d7eaf0ccf284782b08cfa9a74ea6f83de948c50c43f39",
+      "duration": 1.08
+    },
+    {
+      "key": "wo3men5",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/wo3men5.mp3",
+      "bytes": 1872,
+      "sha256": "7b08d23d3c6fae5da44a037987bef9d3ea8118ddb7f1c3206585bddfe281e592",
+      "duration": 0.936
+    },
+    {
+      "key": "jin1tian1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/jin1tian1.mp3",
+      "bytes": 2160,
+      "sha256": "21fd1df077ea3c304eeab781bd958a8584c0147a7761b1ffedcebbd5258311b2",
+      "duration": 1.08
+    },
+    {
+      "key": "ming2tian1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ming2tian1.mp3",
+      "bytes": 2160,
+      "sha256": "8f3452939552f9d00d1d2e69e25db53e0b03606704f05e285d08f0e274ddd015",
+      "duration": 1.08
+    },
+    {
+      "key": "gong1zuo4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/gong1zuo4.mp3",
+      "bytes": 2088,
+      "sha256": "7f52eb5a7da3bbcd5057ed0c539fbe18ac33c1a44a0ff34c60714a06d8b330ac",
+      "duration": 1.044
+    },
+    {
+      "key": "ma3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ma3.mp3",
+      "bytes": 1584,
+      "sha256": "d6f595e3a16ac9d234e4ef7204741e8dfca7333ff22c18cc4bc0066177a26beb",
+      "duration": 0.792
+    },
+    {
+      "key": "ma5",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ma5.mp3",
+      "bytes": 1512,
+      "sha256": "c8780fcd0248277139b0274812ac75b0684fcc73f80e7b89534f8c638d042405",
+      "duration": 0.756
+    },
+    {
+      "key": "hui4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/hui4.mp3",
+      "bytes": 1728,
+      "sha256": "c511692dc2a5d83b46ae3c2338ba0321d70d136779e062715e076d5921727656",
+      "duration": 0.864
+    },
+    {
+      "key": "hui2",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/hui2.mp3",
+      "bytes": 1872,
+      "sha256": "3716a00fcefc8eb6d09257ca7c85f55b756d95591eec22a6a8f0011e662323d6",
+      "duration": 0.936
+    },
+    {
+      "key": "ma2",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ma2.mp3",
+      "bytes": 1584,
+      "sha256": "a39ba1bc37f650858db9e89df147af4370fc849acb4d54cb0d32293f72c325be",
+      "duration": 0.792
+    },
+    {
+      "key": "ma4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ma4.mp3",
+      "bytes": 1728,
+      "sha256": "1c76d2d4e2fff5859dccc82aba6dcc68078f56ea805469ba9d3a2d6621b3ee82",
+      "duration": 0.864
+    },
+    {
+      "key": "gong1si1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/gong1si1.mp3",
+      "bytes": 2304,
+      "sha256": "2345ba1fc1324b6ee50f93af3b1f25058cefa03bb766147423645cd52c61f33f",
+      "duration": 1.152
+    },
+    {
+      "key": "ban4gong1shi4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ban4gong1shi4.mp3",
+      "bytes": 2592,
+      "sha256": "6500283f43395a335787077748a795f3a5d0624fdbb152e2b59321953a108c08",
+      "duration": 1.296
+    },
+    {
+      "key": "tong2shi4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/tong2shi4.mp3",
+      "bytes": 2232,
+      "sha256": "65a0e5d80305de3e35d72b4af62682f52a5ebcfd5056010c5d52dc9ef508ba3e",
+      "duration": 1.116
+    },
+    {
+      "key": "ke4hu4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ke4hu4.mp3",
+      "bytes": 2160,
+      "sha256": "23a52a8a783934188333b880d21305b5156c646d98b872ad55eb7af370b7e60c",
+      "duration": 1.08
+    },
+    {
+      "key": "dian4nao3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/dian4nao3.mp3",
+      "bytes": 2232,
+      "sha256": "7610f68f8fdefb9b82ba26e22cd2c395a305387dd2a20ba832ec945e59eb3774",
+      "duration": 1.116
+    },
+    {
+      "key": "dian4hua4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/dian4hua4.mp3",
+      "bytes": 2160,
+      "sha256": "df5bef6e519b954c769346c9d16a714fd88ccffb36662970f13bf3bee7db57a9",
+      "duration": 1.08
+    },
+    {
+      "key": "wen2jian4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/wen2jian4.mp3",
+      "bytes": 2016,
+      "sha256": "a0a7b71cfbfbbe936aa218e241ad2e760402c45b183bfa6ac3ee5f861185b107",
+      "duration": 1.008
+    },
+    {
+      "key": "dian4you2",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/dian4you2.mp3",
+      "bytes": 2304,
+      "sha256": "9c180d492e9656301388b2c617dccc9cc7176f4182bab8b85d219fea8a091c4b",
+      "duration": 1.152
+    },
+    {
+      "key": "hui4yi4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/hui4yi4.mp3",
+      "bytes": 2160,
+      "sha256": "33f1d1a9f299e713f3cb6f8dc8a10b6da5e7abf2d6b19e60175a6e2a5b81e9b2",
+      "duration": 1.08
+    },
+    {
+      "key": "bao4gao4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/bao4gao4.mp3",
+      "bytes": 2160,
+      "sha256": "2eaec68cb1cff82f17cd0a7432368bfee68901566c31e7431133ec66ac29512d",
+      "duration": 1.08
+    },
+    {
+      "key": "yin2hang2",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/yin2hang2.mp3",
+      "bytes": 2232,
+      "sha256": "23713d4e3cea8efea9efee6f1f9fc2eca58fbc5b7615d22b84cab3f2bbe5d6db",
+      "duration": 1.116
+    },
+    {
+      "key": "fa1piao4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/fa1piao4.mp3",
+      "bytes": 2232,
+      "sha256": "1912eb68cd3a7f9f042b3d8f38e3ce352dea9c1fd0776c1d5d1fc3330ded54cc",
+      "duration": 1.116
+    },
+    {
+      "key": "xin1jin1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/xin1jin1.mp3",
+      "bytes": 2304,
+      "sha256": "77c17db5308d8db7b920a1a95fe1b069116559bce6c6643d6ce88c2fca5719d3",
+      "duration": 1.152
+    },
+    {
+      "key": "qing3jia4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/qing3jia4.mp3",
+      "bytes": 2160,
+      "sha256": "44a1ac5eba1015944a5e6d69680c187770c762ae74587f9b3102e32f0d1583f8",
+      "duration": 1.08
+    },
+    {
+      "key": "he2yue1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/he2yue1.mp3",
+      "bytes": 2160,
+      "sha256": "1c3ddc0dea7b6e6e5636cf7eb379df3d9a05905ea44403cf69e004743736e2fb",
+      "duration": 1.08
+    },
+    {
+      "key": "ding4dan1",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/ding4dan1.mp3",
+      "bytes": 2232,
+      "sha256": "44c93bac079e7a25627a444898abbe8082b6b957d7452851b35a42e6e896a04a",
+      "duration": 1.116
+    },
+    {
+      "key": "xiang1gang3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/xiang1gang3.mp3",
+      "bytes": 2160,
+      "sha256": "f6467f9ce37218fdbc76b1644dfbd2f05b61b8c312da8c99da93e4ba8bfc91bb",
+      "duration": 1.08
+    },
+    {
+      "key": "xia4wu3",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/xia4wu3.mp3",
+      "bytes": 2160,
+      "sha256": "17f79656c64e210a45a90c1056b853896fc16ba94caccfc0c989c6a92f227cc4",
+      "duration": 1.08
+    },
+    {
+      "key": "kai1hui4",
+      "url": "https://raw.githubusercontent.com/cjhoward/cedict-tts/0155512096a645dd0cfbd88f8d135648c7beb286/female/kai1hui4.mp3",
+      "bytes": 2160,
+      "sha256": "59909d22398416f3676e07da288c348f8e6bd3fd1661edf5554868b6c49c903c",
+      "duration": 1.08
+    }
+  ]
+}

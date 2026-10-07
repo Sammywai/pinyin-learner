@@ -10,7 +10,7 @@
  * Output (checked in):
  *  - fullDict.json  { v, chars: {toneless: [[char, tones, gloss, freq], ...]},
  *                     words: {joined: [[trad, "pinyin tones", gloss, freq], ...]} }
- *  - pinyin-report.txt  cross-check of docs/phase1/hk-office-500.tsv against CC-CEDICT
+ *  - pinyin-report.txt  cross-check of data/hk-office-500.tsv against CC-CEDICT
  *
  * Filtering: a char is simplified-only when Unihan gives it kTraditionalVariant
  * but no kSimplifiedVariant. Such chars are dropped from candidate lists; words
@@ -318,7 +318,7 @@ async function main() {
   // CC-CEDICT lacks common HK-usage words (茶餐廳, 轉帳, 佐敦, 強積金 …).
   // The curated office list (pinyin cross-checked above) is merged in with
   // top ranking so every office word is typable and rank-first.
-  const tsvText = readFileSync(join(ROOT, "docs", "phase1", "hk-office-500.tsv"), "utf8");
+  const tsvText = readFileSync(join(ROOT, "data", "hk-office-500.tsv"), "utf8");
   let supplemented = 0;
   for (const raw of tsvText.split("\n")) {
     const line = raw.replace(/\r$/, "");
@@ -394,7 +394,7 @@ async function main() {
       return ba === bb && (ta === tb || ta === 5 || tb === 5);
     });
   }
-  const tsv = readFileSync(join(ROOT, "docs", "phase1", "hk-office-500.tsv"), "utf8");
+  const tsv = readFileSync(join(ROOT, "data", "hk-office-500.tsv"), "utf8");
   const report = [];
   let flags = 0;
   for (const line of tsv.split("\n")) {
@@ -429,7 +429,7 @@ async function main() {
       flags++;
     }
   }
-  const reportPath = join(ROOT, "docs", "phase1", "pinyin-report.txt");
+  const reportPath = join(CACHE_DIR, "pinyin-report.txt");
   writeFileSync(
     reportPath,
     report.join("\n") + (report.length ? "\n" : "ALL MATCH\n") + `\nFLAGS: ${flags}\n`,

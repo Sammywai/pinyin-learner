@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Dict, WordCandidate } from "../types";
 import { DICT } from "../data/dict";
 import { UI } from "../data/uiStrings";
@@ -13,6 +13,7 @@ import {
   type LookupOptions,
 } from "../engine/ime";
 import CandidatePopup from "./CandidatePopup";
+import TypingKeyboard from "./TypingKeyboard";
 
 export type Commit =
   | { kind: "char"; char: string; syllable: string; punct?: string }
@@ -21,6 +22,8 @@ export type Commit =
 
 interface Props {
   enabled: boolean;
+  /** Show the interactive keyboard in practice; lesson exercises opt out. */
+  showKeyboard?: boolean;
   allowPhrase?: boolean;
   markChar?: string;
   forcePage2?: { syllable: string; char: string };
@@ -31,6 +34,7 @@ interface Props {
   flash?: "wrong" | null;
   /** Called for every letter keystroke (stats). */
   onKeystroke?: () => void;
+  onBufferChange?: (buffer: string) => void;
 }
 
 /**
@@ -42,6 +46,7 @@ interface Props {
  */
 export default function TypingArea({
   enabled,
+  showKeyboard = false,
   allowPhrase,
   markChar,
   forcePage2,
@@ -49,11 +54,17 @@ export default function TypingArea({
   onCommit,
   flash,
   onKeystroke,
+  onBufferChange,
 }: Props) {
   const [ime, setIme] = useState(createImeState);
+  const [pressed, setPressed] = useState<{ key: string; id: number } | null>(null);
+  const pressId = useRef(0);
   const imeRef = useRef(ime);
   imeRef.current = ime;
   const inputRef = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inputId = useId();
+  useEffect(() => { onBufferChange?.(ime.buffer); }, [ime.buffer, onBufferChange]);
 
   /** Event-driven reducer: the ref is the source of truth, so keystrokes
    *  never read a render-stale buffer (fast typists). */
@@ -101,173 +112,207 @@ export default function TypingArea({
     [onCommit, dict],
   );
 
-  useEffect(() => {
-    if (!enabled) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      const key = e.key;
-      const s = imeRef.current;
+  const handleKey = useCallback((key: string): boolean => {
+    if (!enabled || rootRef.current?.closest('[data-paused="true"]')) return false;
+    const s = imeRef.current;
 
-      if (key === "Shift") {
-        e.preventDefault();
-        applyAction({ type: "toggleMode" });
-        return;
-      }
-      if (/^[a-zA-Z]$/.test(key)) {
-        e.preventDefault();
-        onKeystroke?.();
-        applyAction({ type: "type", ch: s.mode === "en" ? key : normalizeInput(key) });
-        return;
-      }
-      if (key === "'") {
-        e.preventDefault();
-        onKeystroke?.();
-        applyAction({ type: "type", ch: "'" });
-        return;
-      }
-      if (key === "Backspace") {
-        e.preventDefault();
-        applyAction({ type: "backspace" });
-        return;
-      }
-      if (key === "PageDown" || key === "ArrowDown") {
-        e.preventDefault();
-        applyAction({ type: "page", dir: 1 });
-        return;
-      }
-      if (key === "PageUp" || key === "ArrowUp") {
-        e.preventDefault();
-        applyAction({ type: "page", dir: -1 });
-        return;
-      }
-      if (key === "Escape") {
-        e.preventDefault();
-        applyAction({ type: "clear" });
-        return;
-      }
-      // Space: CN commits top candidate; EN appends a literal space.
-      if (key === " ") {
-        e.preventDefault();
-        if (s.mode === "en") {
-          applyAction({ type: "type", ch: " " });
-        } else {
-          dispatchCommit(commitTop(s.buffer, dict, opts, s.mode));
-          applyAction({ type: "clear" });
-        }
-        return;
-      }
-      // Enter: CN commits top candidate; EN flushes literal text.
-      if (key === "Enter") {
-        e.preventDefault();
+    if (key === "Shift") {
+      applyAction({ type: "toggleMode" });
+      return true;
+    }
+    if (/^[a-zA-Z]$/.test(key)) {
+      onKeystroke?.();
+      applyAction({ type: "type", ch: s.mode === "en" ? key : normalizeInput(key) });
+      return true;
+    }
+    if (s.mode === "en" && /^[0-9]$/.test(key)) {
+      applyAction({ type: "type", ch: key });
+      return true;
+    }
+    if (key === "'") {
+      onKeystroke?.();
+      applyAction({ type: "type", ch: "'" });
+      return true;
+    }
+    if (key === "Backspace") {
+      applyAction({ type: "backspace" });
+      return true;
+    }
+    if (key === "PageDown" || key === "ArrowDown") {
+      if (s.page + 1 < (result.groups[0]?.totalPages ?? 1)) applyAction({ type: "page", dir: 1 });
+      return true;
+    }
+    if (key === "PageUp" || key === "ArrowUp") {
+      applyAction({ type: "page", dir: -1 });
+      return true;
+    }
+    if (key === "Escape") {
+      applyAction({ type: "clear" });
+      return true;
+    }
+    // Space: CN commits top candidate; EN appends a literal space.
+    if (key === " ") {
+      if (s.mode === "en") {
+        applyAction({ type: "type", ch: " " });
+      } else {
         dispatchCommit(commitTop(s.buffer, dict, opts, s.mode));
         applyAction({ type: "clear" });
-        return;
       }
-      // Punctuation: CN commits top candidate then inserts; EN inserts literally.
-      const punct = mapPunctuation(key, s.mode);
-      if (punct !== null) {
-        e.preventDefault();
-        if (s.mode === "en") {
-          onCommit({ kind: "text", text: s.buffer + punct });
-        } else if (s.buffer.length > 0) {
-          dispatchCommit(commitTop(s.buffer, dict, opts, s.mode), punct);
-        } else {
-          onCommit({ kind: "text", text: punct });
-        }
-        applyAction({ type: "clear" });
-        return;
+      return true;
+    }
+    // Enter: CN commits top candidate; EN flushes literal text.
+    if (key === "Enter") {
+      dispatchCommit(commitTop(s.buffer, dict, opts, s.mode));
+      applyAction({ type: "clear" });
+      return true;
+    }
+    // Punctuation: CN commits top candidate then inserts; EN inserts literally.
+    const punct = mapPunctuation(key, s.mode);
+    if (punct !== null) {
+      if (s.mode === "en") {
+        onCommit({ kind: "text", text: s.buffer + punct });
+      } else if (s.buffer.length > 0) {
+        dispatchCommit(commitTop(s.buffer, dict, opts, s.mode), punct);
+      } else {
+        onCommit({ kind: "text", text: punct });
       }
-      // Number keys 1–9 select from the first group: word chips then chars.
-      if (/^[1-9]$/.test(key) && s.mode === "cn" && result.groups.length > 0) {
-        e.preventDefault();
-        const group = result.groups[0];
-        const combined = [
-          ...group.words.map((w) => ({ kind: "word" as const, word: w })),
-          ...group.candidates.map((c) => ({ kind: "char" as const, char: c.char, syllable: group.syllable })),
-        ];
-        const pick = combined[Number(key) - 1];
-        if (!pick) return;
-        if (pick.kind === "word") commitWord(0, pick.word);
-        else commitChar(0, pick.char, pick.syllable);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+      applyAction({ type: "clear" });
+      return true;
+    }
+    // Number keys 1–9 select from the first group: word chips then chars.
+    if (/^[1-9]$/.test(key) && s.mode === "cn" && result.groups.length > 0) {
+      const group = result.groups[0];
+      const combined = [
+        ...group.words.map((w) => ({ kind: "word" as const, word: w })),
+        ...group.candidates.map((c) => ({ kind: "char" as const, char: c.char, syllable: group.syllable })),
+      ];
+      const pick = combined[Number(key) - 1];
+      if (!pick) return true;
+      if (pick.kind === "word") commitWord(0, pick.word);
+      else commitChar(0, pick.char, pick.syllable);
+      return true;
+    }
+    return false;
   }, [enabled, result.groups, commitChar, commitWord, dispatchCommit, onKeystroke, opts, applyAction]);
 
-  // Mobile / touch fallback: hidden input delivers keystrokes.
-  const onHiddenInput = (raw: string) => {
-    const letters = normalizeInput(raw);
-    if (letters) {
-      applyAction({ type: "type", ch: letters.slice(-1) });
+  const pressKey = useCallback((key: string) => {
+    const handled = handleKey(key);
+    if (handled && showKeyboard) setPressed({ key: /^[a-z]$/i.test(key) ? key.toLowerCase() : key, id: ++pressId.current });
+    return handled;
+  }, [handleKey, showKeyboard]);
+
+  useEffect(() => {
+    if (!pressed) return;
+    const timer = window.setTimeout(() => setPressed(null), 220);
+    return () => window.clearTimeout(timer);
+  }, [pressed]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let shiftHeld = false;
+    let shiftUsed = false;
+    const captures = (target: EventTarget | null) => {
+      const element = target as HTMLElement | null;
+      if (element?.matches("input, textarea, select") && element !== inputRef.current) return false;
+      if (element?.closest("button") && !rootRef.current?.contains(element)) return false;
+      return true;
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (shiftHeld && event.key !== "Shift") shiftUsed = true;
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!captures(event.target)) return;
+      const target = event.target as HTMLElement;
+      // A solitary Shift tap toggles modes; Shift+Tab and uppercase chords keep composition.
+      if (event.key === "Shift") {
+        if (!event.repeat) { shiftHeld = true; shiftUsed = false; }
+        return;
+      }
+      // Native Enter/Space activation on candidate or virtual buttons must not double-submit.
+      if (target?.closest("button") && (event.key === "Enter" || event.key === " ")) return;
+      if (pressKey(event.key)) event.preventDefault();
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key !== "Shift") return;
+      if (shiftHeld && !shiftUsed && !event.altKey && !event.ctrlKey && !event.metaKey && captures(event.target)) pressKey("Shift");
+      shiftHeld = false;
+      shiftUsed = false;
+    };
+    const onBlur = () => { shiftHeld = false; shiftUsed = false; };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [enabled, pressKey]);
+
+  // Touch keyboards and pasted text can deliver several letters in one input event.
+  const onTextInput = (raw: string) => {
+    if (!enabled || rootRef.current?.closest('[data-paused="true"]')) return;
+    const letters = imeRef.current.mode === "en" ? raw : normalizeInput(raw);
+    for (const ch of letters) {
+      onKeystroke?.();
+      applyAction({ type: "type", ch });
+      if (showKeyboard) setPressed({ key: ch.toLowerCase(), id: ++pressId.current });
     }
   };
 
   const segments = result.segments;
-  const pending = result.pending;
+  const parsedLength = segments.join("").length;
 
   return (
-    <div className="select-none" data-mode={ime.mode} data-buffer={ime.buffer}>
-      <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-xs text-slate-400">
-          輸入法：<span className="pinyin-mono">{ime.mode === "cn" ? "中" : "EN"}</span>
-          <span className="mx-2">·</span>
-          <span className="kbd">Shift</span> 切換
-        </span>
-        <span className="text-xs text-slate-400">
-          <span className="kbd">1</span>–<span className="kbd">9</span> 揀字 ·{" "}
-          <span className="kbd">Space</span> 揀第一個
-        </span>
+    <div ref={rootRef} className="select-none typing-surface" data-mode={ime.mode} data-buffer={ime.buffer}>
+      <div className="input-caption">
+        <label htmlFor={inputId}>拼音輸入</label>
+        <span><kbd className="kbd">1–9</kbd> 揀字 · <kbd className="kbd">Space</kbd> 揀第一個</span>
       </div>
       <div
-        className={
-          "flex min-h-16 items-center rounded-lg border-2 p-3 transition-shadow focus-within:ring-4 focus-within:ring-blue-200 " +
-          (flash === "wrong"
-            ? "border-red-400 bg-red-50 anim-redflash "
-            : "border-blue-400 bg-blue-50 shadow-sm ")
-        }
+        className={`composition-field ${flash === "wrong" ? "composition-wrong anim-redflash" : ""}`}
         onClick={() => inputRef.current?.focus()}
       >
+        <input
+          ref={inputRef}
+          id={inputId}
+          className="typing-input"
+          aria-label="拼音輸入"
+          disabled={!enabled}
+          autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
+          value="" onChange={(e) => onTextInput(e.target.value)}
+        />
         {ime.buffer.length === 0 ? (
-          <span className="text-slate-500">⌨️ {UI.typing.placeholder}</span>
+          <span className="input-placeholder">{UI.typing.placeholder}</span>
         ) : (
-          <span className="pinyin-mono text-2xl tracking-wide">
-            {ime.mode === "en" ? (
-              <span className="text-indigo-700">{ime.buffer}</span>
-            ) : (
-              <>
-                {segments.map((s, i) => (
-                  <span key={i}>{s}</span>
-                ))}
-                {pending && <span className="text-slate-400">{pending}</span>}
-              </>
-            )}
-            <span className="ml-1 inline-block h-7 w-0.5 animate-pulse bg-slate-700 align-middle" />
+          <span className="composition-text pinyin-mono">
+            {[...ime.buffer].map((ch, i) => <span key={`${i}:${ch}`} className={`buffer-letter ${ime.mode === "cn" && i >= parsedLength ? "pending-letter" : ""}`}>{ch === " " ? "\u00a0" : ch}</span>)}
+            <span className="input-caret" aria-hidden />
           </span>
         )}
+        <span className="input-mode" aria-hidden>{ime.mode === "cn" ? "中" : "EN"}</span>
       </div>
-      <input
-        ref={inputRef}
-        className="absolute h-0 w-0 opacity-0"
-        aria-hidden
-        autoComplete="off"
-        autoCorrect="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        value=""
-        onChange={(e) => onHiddenInput(e.target.value)}
-        onFocus={(e) => {
-          // Keep value empty so repeated keys always register a change.
-          e.target.value = "";
-        }}
-      />
+      {!showKeyboard && <div className="input-tools" aria-label="輸入控制">
+        <button aria-label={ime.mode === "cn" ? "切換英文" : "切換中文"} aria-keyshortcuts="Shift" onClick={() => applyAction({ type: "toggleMode" })}>{ime.mode === "cn" ? "切換英文" : "切換中文"} <kbd>Shift</kbd></button>
+        <button onClick={() => applyAction({ type: "backspace" })} disabled={!ime.buffer}>退一格</button>
+        <button onClick={() => { dispatchCommit(commitTop(imeRef.current.buffer, dict, opts, imeRef.current.mode)); applyAction({ type: "clear" }); }} disabled={!ime.buffer}>{ime.mode === "cn" ? "揀第一個 · Enter" : "英文上屏 · Enter"}</button>
+        <button onClick={() => applyAction({ type: "clear" })} disabled={!ime.buffer}>清除</button>
+      </div>}
       {result.groups.length > 0 && (
+        <>
+        {!showKeyboard && result.groups[0].totalPages > 1 && <div className="candidate-paging">
+          <button onClick={() => applyAction({ type: "page", dir: -1 })} disabled={result.groups[0].page === 0}>← 上一頁</button>
+          <span>第 {result.groups[0].page + 1} / {result.groups[0].totalPages} 頁</span>
+          <button onClick={() => applyAction({ type: "page", dir: 1 })} disabled={result.groups[0].page + 1 >= result.groups[0].totalPages}>下一頁 →</button>
+        </div>}
         <CandidatePopup
           result={result}
           markChar={markChar}
           onPickChar={commitChar}
           onPickWord={commitWord}
         />
+        </>
       )}
+      {showKeyboard && <TypingKeyboard enabled={enabled} mode={ime.mode} pressedKey={pressed?.key} hasBuffer={!!ime.buffer} canPageBack={ime.page > 0} canPageForward={ime.page + 1 < (result.groups[0]?.totalPages ?? 1)} onKey={pressKey} />}
     </div>
   );
 }

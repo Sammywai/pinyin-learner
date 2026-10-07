@@ -87,6 +87,9 @@ export function lookup(buffer: string, dict: Dict, opts: LookupOptions = {}): Lo
   const page = Math.max(0, opts.page ?? 0);
   const { segments, pending } = segment(buffer);
   const joined = segments.join("");
+  // Whole words use the complete typed spelling. Greedy character segmentation
+  // can leave valid words such as bangongshi partially pending (bang + o + ...).
+  const wordKey = normalizeInput(buffer).replace(/'/g, "");
 
   const groups: CandidateGroup[] = segments.map((syllable, gi) => {
     const chars = dict.charDict.get(syllable) ?? [];
@@ -108,8 +111,8 @@ export function lookup(buffer: string, dict: Dict, opts: LookupOptions = {}): Lo
 
     // Phrase candidates live only in the first group (real-IME style).
     let words: WordCandidate[] = [];
-    if (gi === 0 && opts.allowPhrase && joined.length > 0) {
-      words = dict.wordDict.get(joined) ?? [];
+    if (gi === 0 && opts.allowPhrase && wordKey.length > 0) {
+      words = dict.wordDict.get(wordKey) ?? [];
     }
 
     return {

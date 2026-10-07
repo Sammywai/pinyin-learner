@@ -5,16 +5,12 @@ import { lookupWord } from "../../engine/fullLookup";
 import TypingArea, { type Commit } from "../TypingArea";
 import CommitStrip, { type CommittedChar, type CommittedItem } from "../CommitStrip";
 
-interface Props {
-  onExit: () => void;
-}
-
 /**
  * 自由練習: type anything with the full Traditional dictionary. Every
  * commit is annotated per-char (pinyin + tone + gloss), so the learner can
  * check exactly what they typed.
  */
-export default function PlaygroundScreen({ onExit }: Props) {
+export default function PlaygroundScreen() {
   const [data, setData] = useState<FullDictData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<CommittedItem[]>([]);
@@ -72,23 +68,15 @@ export default function PlaygroundScreen({ onExit }: Props) {
       setItems((xs) => [...xs, { id: nextId.current++, chars: annotate(commit.text) }]);
       return;
     }
-    const text =
-      commit.kind === "word" ? commit.word.word.trad : commit.char;
+    const text = commit.kind === "word" ? commit.word.word.trad : commit.char;
     setItems((xs) => [
       ...xs,
-      { id: nextId.current++, chars: annotate(text) },
+      { id: nextId.current++, chars: [...annotate(text), ...(commit.punct ? annotate(commit.punct) : [])] },
     ]);
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="mb-4 flex items-center justify-between">
-        <button onClick={onExit} className="text-sm text-slate-500 hover:text-slate-700">
-          ← 返回
-        </button>
-        <h2 className="text-xl font-bold">自由練習</h2>
-      </div>
-
+    <main className="practice-studio" aria-label="自由練習">
       {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-red-700">字典載入失敗：{error}</p>}
       {!dict && !error && <p className="mb-4 text-slate-500">正在載入字典（約 10 MB）…</p>}
 
@@ -98,7 +86,7 @@ export default function PlaygroundScreen({ onExit }: Props) {
             想打什麼就打什麼。每個字下方會顯示拼音和聲調，點字可以聽發音。
             空格揀第一個候選，Page Down 翻頁，Shift 切中英。
           </p>
-          <TypingArea enabled dict={dict} allowPhrase onCommit={onCommit} />
+          <TypingArea enabled showKeyboard dict={dict} allowPhrase onCommit={onCommit} />
           <CommitStrip items={items} />
           {items.length > 0 && (
             <button
@@ -110,6 +98,6 @@ export default function PlaygroundScreen({ onExit }: Props) {
           )}
         </>
       )}
-    </div>
+    </main>
   );
 }

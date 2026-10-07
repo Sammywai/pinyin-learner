@@ -3,10 +3,12 @@ import type { ExerciseDef, SentencePart } from "../../types";
 import { VOCAB } from "../../data/vocab";
 import { UI } from "../../data/uiStrings";
 import TypingArea, { type Commit } from "../TypingArea";
+import ExerciseCompletion from "./ExerciseCompletion";
 
 interface Props {
   def: Extract<ExerciseDef, { kind: "sentence" }>;
   onDone: (stats: { errors: number; chars: number; firstPick: number; keystrokes: number }) => void;
+  onAssistance?: () => void;
 }
 
 /** Expected committed string of a part (for grading). */
@@ -23,10 +25,11 @@ const isPunct = (t: string) => /^[，。！？；：、]$/.test(t);
  * punctuation keys (CN commits top candidate first), English runs via the
  * EN/中 toggle (Shift). Each part must match exactly; wrong commits retry.
  */
-export default function SentenceExercise({ def, onDone }: Props) {
+export default function SentenceExercise({ def, onDone, onAssistance }: Props) {
   const [idx, setIdx] = useState(0);
   const [flash, setFlash] = useState<"wrong" | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [showHint, setShowHint] = useState(false);
   const stats = useRef({ errors: 0, chars: 0, firstPick: 0, keystrokes: 0 });
   const attempted = useRef(false);
 
@@ -98,7 +101,7 @@ export default function SentenceExercise({ def, onDone }: Props) {
   );
 
   if (idx >= parts.length) {
-    return <p className="text-xl text-emerald-700">{UI.exercises.done}</p>;
+    return <ExerciseCompletion kind="sentence" text={parts.map(partText).join("")} parts={parts.length} errors={stats.current.errors} />;
   }
 
   const hint =
@@ -127,7 +130,9 @@ export default function SentenceExercise({ def, onDone }: Props) {
           </span>
         ))}
       </div>
-      {hint && <p className="mb-3 text-sm font-medium text-indigo-700">{hint}</p>}
+      {hint && (def.support === "guided" || showHint) && <p className="mb-3 text-sm font-medium text-indigo-700">{hint}</p>}
+      {def.support === "independent" && !showHint && <button className="quiet-button" onClick={() => { setShowHint(true); onAssistance?.(); }}>需要提示</button>}
+      {(def.support === "guided" || showHint) && <p className="hint-box">{def.hint}</p>}
       {!hint && (
         <p className="mb-3 text-sm text-slate-600">
           第 {idx + 1} / {parts.length} 部分

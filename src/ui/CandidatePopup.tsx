@@ -15,9 +15,9 @@ interface Props {
  */
 export default function CandidatePopup({ result, markChar, onPickChar, onPickWord }: Props) {
   return (
-    <div className="anim-fadeup mt-3 rounded-xl border border-slate-300 bg-white p-3 shadow-md">
+    <div className="candidate-popup anim-fadeup">
       {result.groups.map((group, gi) => (
-        <div key={`${gi}-${group.syllable}`} className="mb-3 last:mb-0">
+        <div key={`${gi}-${group.syllable}`} className="candidate-group">
           <div className="mb-1 flex items-baseline justify-between">
             <span className="pinyin-mono text-xs text-slate-400">{group.syllable}</span>
             {group.totalPages > 1 && (
@@ -31,12 +31,12 @@ export default function CandidatePopup({ result, markChar, onPickChar, onPickWor
             <div className="mb-2 flex flex-wrap gap-1.5">
               {group.words.map((w, wi) => (
                 <button
-                  key={w.word.id}
+                  key={`${w.word.id}:${wi}`}
                   onClick={() => onPickWord(gi, w)}
-                  className="rounded-lg border-2 border-emerald-400 bg-emerald-50 px-3 py-1.5 text-lg font-medium hover:bg-emerald-100"
+                  className="candidate-button candidate-word"
                 >
                   {w.word.trad}
-                  <span className="ml-1.5 align-top text-xs font-bold text-emerald-700">{wi + 1}</span>
+                  <span className="candidate-number">{gi === 0 && wi < 9 ? wi + 1 : "點選"}</span>
                 </button>
               ))}
             </div>
@@ -47,20 +47,17 @@ export default function CandidatePopup({ result, markChar, onPickChar, onPickWor
                 key={`${c.char}-${ci}`}
                 onClick={() => onPickChar(gi, c.char, group.syllable)}
                 className={
-                  "relative min-w-12 rounded-lg border px-2 py-1.5 text-xl hover:bg-blue-50 " +
+                  "candidate-button " +
                   (markChar === c.char
-                    ? "border-green-500 bg-green-100 "
-                    : "border-slate-200 bg-white ")
+                    ? "candidate-hint"
+                    : "")
                 }
               >
                 {c.char}
                 <span
-                  className={
-                    "absolute left-0.5 top-0 text-xs font-bold " +
-                    (markChar === c.char ? "text-green-700" : "text-blue-600")
-                  }
+                  className="candidate-number"
                 >
-                  {group.words.length + ci + 1}
+                  {gi === 0 && group.words.length + ci < 9 ? group.words.length + ci + 1 : "·"}
                 </span>
               </button>
             ))}
